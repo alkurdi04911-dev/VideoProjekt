@@ -8,7 +8,7 @@ Hochformat-Animation (1080 × 1920, 30 fps, 2:13 min) zum Hadith:
 
 Alle Bilder werden im Code gezeichnet (HTML5-Canvas, keine fremden Grafiken). Die Geräuschkulisse
 ist synthetisch und **ohne Musikinstrumente** (Wind, Glut-Knistern, Regen, Stadt, Vögel).
-Stimme: ElevenLabs, Stimme „Abdullah“.
+Stimme: ElevenLabs, Stimme „Abdullah“. Schriften: Amiri und EB Garamond (SIL Open Font License).
 
 ## Szenen
 
