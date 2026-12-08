@@ -5,7 +5,7 @@
 #   render/mux.sh build/video_noaudio.mp4 build/ambient.wav out.mp4 stimme.mp3    # mit Stimme
 #   render/mux.sh ... out.mp4 stimme.mp3 0.25    # Stimme um 0,25 s verschieben (falls nötig)
 #
-# Die Stimme (Take 1, Abdullah) beginnt bei t = 0 – alle Einblendungen sind auf ihre Zeitstempel abgestimmt.
+# Die Stimme (Adam, Take 1) beginnt bei t = 0 – alle Einblendungen sind auf ihre Zeitstempel abgestimmt.
 # Die Geräuschkulisse wird unter der Stimme automatisch abgesenkt (Sidechain-Ducking).
 set -euo pipefail
 VIDEO=${1:?Video fehlt}

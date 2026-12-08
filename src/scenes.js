@@ -168,22 +168,17 @@ function bird(ctx, x, y, s, ph, col) {
   ctx.stroke();
   ctx.restore();
 }
-function drawPhoneInHand(c, hx, hy, on) {
-  rrect(c, hx - 15, hy - 34, 30, 50, 6);
-  c.fillStyle = '#121419'; c.fill();
-  rrect(c, hx - 12, hy - 31, 24, 42, 4);
-  c.fillStyle = on > 0 ? mix('#0d0f14', '#9ED6FF', on) : '#0d0f14';
-  c.fill();
-}
 
 // ============================================================
-// 1  Die Glut fällt vom Himmel in die offene Hand      0 – 6.2
+// 1  Eine Hand hält die glühende Kohle und hebt sie ins Bild    0 – 6.2
+//    (sie greift zu; beim „… sagte:“ schließt sie sich fester und die Glut flammt auf)
 // ============================================================
 function scIntro(ctx, t) {
+  const rt = window.RT ?? t;
   fillSky(ctx, [[0, '#060819'], [.45, '#131845'], [.75, '#2A2358'], [1, '#3A2A55']]);
   ctx.save();
-  ctx.translate(0, t * 6);
-  stars(ctx, t, 220, 11, -60, 1500, 1);
+  ctx.translate(0, rt * 6);
+  stars(ctx, rt, 220, 11, -60, 1500, 1);
   ctx.restore();
   // Milchstraßen-Schleier
   ctx.save();
@@ -194,54 +189,43 @@ function scIntro(ctx, t) {
   ridge(ctx, 1780, 120, .004, 6, '#0F0D24');
 
   const s = 1.05;
-  const handY = lerp(2550, 1330, prog(t, .3, 2.9, E.out));
-  const land = 4.95;
-  const landed = t >= land;
-  const kTr = landed ? Math.max(0, 1 - (t - land) * 1.4) : 0;
-  const ty = handY - 6 * s;
+  const rise = prog(t, .05, 3.3, E.out);
+  const handY = lerp(2330, 1330, rise);
+  const grasp = prog(t, .6, 2.8, E.inOut);           // Finger legen sich um die Glut
+  const grip = prog(t, 4.9, 5.7, E.inOut);           // fester Griff beim „sagte:“
+  const flare = Math.min(prog(t, 4.95, 5.4, E.out), 1 - prog(t, 5.6, 6.6));
+  const ember = lerp(.75, 1.05, prog(t, 0, 3)) + .45 * flare;
+  // warmes Licht, das mit der Hand von unten ins Bild steigt
+  glow(ctx, 540, handY - 20, 900, '#FF8A3A', .16 + .1 * flare);
   drawHand(ctx, 540, handY, s, {
-    t, ember: landed ? lerp(1.9, 1, prog(t, land, land + 1.2)) : 0, heat: landed ? .35 : 0,
-    tremble: kTr * 1.4, sparks: landed, rot: Math.sin(t * .7) * .015,
+    t: rt, ember, heat: lerp(.15, .45, prog(t, 1.5, 6)), close: lerp(.22, .46, grasp) + .08 * grip,
+    tremble: .12 + .9 * flare + .25 * grip, rot: Math.sin(rt * .7) * .015 - .02 * (1 - rise),
   });
-  if (!landed) {
-    const P0 = [930, 300], P1 = [960, 900], P2 = [540, ty];
-    const bez = k => [(1 - k) * (1 - k) * P0[0] + 2 * (1 - k) * k * P1[0] + k * k * P2[0], (1 - k) * (1 - k) * P0[1] + 2 * (1 - k) * k * P1[1] + k * k * P2[1]];
-    const k = prog(t, .5, land, x => x * x * (1.6 - .6 * x));
-    if (t > .5) {
-      for (let j = 28; j >= 1; j--) {
-        const kj = k - j * .011;
-        if (kj < 0) continue;
-        const [px, py] = bez(kj);
-        glow(ctx, px, py, lerp(10, 46, kj) * (1 - j / 30), '#FF8A2A', .45 * (1 - j / 28));
-      }
-      const [x, y] = bez(k);
-      drawEmber(ctx, x, y, lerp(7, 50 * s, k), t, 1.25, { sparks: false, seed: 7 });
-    }
-  } else {
-    const f = 1 - prog(t, land, land + .9, E.out);
-    glow(ctx, 540, ty, 1100, '#FFB565', .55 * f);
-    glow(ctx, 540, ty, 300, '#FFF3D0', .7 * f);
-    // Funkenregen beim Aufprall
-    for (let i = 0; i < 26; i++) {
-      const a = -Math.PI * (.1 + rnd(i, 3) * .8), v = 300 + rnd(i, 4) * 700;
-      const dt = t - land;
-      const px = 540 + Math.cos(a) * v * dt, py = ty + Math.sin(a) * v * dt + 900 * dt * dt;
-      const al = clamp(1 - dt / (.6 + rnd(i, 5) * .7));
-      if (al > 0) { circle(ctx, px, py, 3.5, rgba('#FFE7A0', al)); glow(ctx, px, py, 18, '#FF9A3A', al * .6); }
+  if (flare > 0) {
+    const ey = handY - 6 * s;
+    glow(ctx, 540, ey, 700, '#FFB565', .35 * flare);
+    glow(ctx, 540, ey, 220, '#FFF3D0', .45 * flare);
+    for (let i = 0; i < 22; i++) {
+      const a = -Math.PI * (.12 + rnd(i, 3) * .76), v = 260 + rnd(i, 4) * 520;
+      const dt = Math.max(0, t - 4.95);
+      const px = 540 + Math.cos(a) * v * dt, py = ey + Math.sin(a) * v * dt + 500 * dt * dt;
+      const al = clamp(1 - dt / (.6 + rnd(i, 5) * .8)) * (dt > 0 ? 1 : 0);
+      if (al > 0) { circle(ctx, px, py, 3.2, rgba('#FFE7A0', al)); glow(ctx, px, py, 16, '#FF9A3A', al * .6); }
     }
   }
 }
 
 // ============================================================
-// 2  Nahaufnahme: die Kohle brennt in der Hand       6.2 – 13.35
+// 2  Nahaufnahme: die Kohle brennt in der Hand, die sie festhält   6.2 – 13.35
 // ============================================================
 function scHand(ctx, t) {
+  const rt = window.RT ?? t;
   fillSky(ctx, [[0, '#06071A'], [.5, '#150B22'], [1, '#2A0F1C']]);
   // warme / kühle Bokeh-Lichter
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 26; i++) {
-    const x = rnd(i, 31) * W, y = (rnd(i, 32) * (H + 300) - t * (14 + rnd(i, 33) * 20)) % (H + 300);
+    const x = rnd(i, 31) * W, y = (rnd(i, 32) * (H + 300) - rt * (14 + rnd(i, 33) * 20)) % (H + 300);
     const yy = y < -150 ? y + H + 300 : y;
     const r = 18 + rnd(i, 34) * 60;
     ctx.fillStyle = rgba(rnd(i, 35) > .55 ? '#FF9B4A' : '#6C7BFF', .05 + rnd(i, 36) * .08);
@@ -252,8 +236,9 @@ function scHand(ctx, t) {
   ctx.save();
   zoomAt(ctx, 540, 1320, z);
   drawHand(ctx, 540, 1330, 1.05, {
-    t, ember: 1.05 + .12 * Math.sin(t * 2.2), heat: lerp(.3, .8, prog(t, 6.2, 13)),
-    tremble: lerp(.08, .5, prog(t, 8, 13)), shimmer: true, rot: Math.sin(t * .7) * .015,
+    t: rt, ember: 1.05 + .12 * Math.sin(rt * 2.2), heat: lerp(.3, .8, prog(t, 6.2, 13)),
+    close: .54 + .03 * Math.sin(rt * 1.3) + .04 * prog(t, 9, 13),
+    tremble: lerp(.08, .5, prog(t, 8, 13)), shimmer: true, rot: Math.sin(rt * .7) * .015,
   });
   ctx.restore();
 }
@@ -352,10 +337,10 @@ function scCrowd(ctx, t) {
   ctx.translate(pan, 0);
   const people = [
     { x: -110, shirt: '#4B5A7A', style: 'cap', capCol: '#2F3A52' },
-    { x: 60, shirt: '#6B4E7E', style: 'long', hair: '#3a2a22' },
+    { x: 60, shirt: '#6B4E7E', style: 'short', hair: '#3a2a22' },
     { x: 230, shirt: '#3F6B66', style: 'beanie', capCol: '#5A4B66' },
     { x: 400, shirt: '#7E5A48', style: 'short' },
-    { x: 800, shirt: '#55607E', style: 'bun', hair: '#2b211c' },
+    { x: 800, shirt: '#55607E', style: 'cap', capCol: '#3a3050' },
     { x: 970, shirt: '#5E3F57', style: 'short', hood: true },
     { x: 1140, shirt: '#46566E', style: 'cap', capCol: '#7a2f2f' },
   ];
@@ -370,90 +355,184 @@ function scCrowd(ctx, t) {
 }
 
 // ============================================================
-// 5  Das Handy in der Nacht                         26.35 – 33.8
+// 5  Die Prüfung: alle schreiben ab – er bleibt ehrlich     26.35 – 33.8
+//    l (lokal): 0–2.4 abschreiben/Spickzettel · 2.4–4.2 „trotzdem ehrlich“ · ab 4.2 „Allah sieht dich“
 // ============================================================
-function scPhone(ctx, t) {
-  const lt = t - 26.35;
-  const off = prog(t, 29.7, 30.7, E.inOut);              // Handy wird weggelegt
-  const after = prog(t, 30.9, 32.6, E.inOut);
-  // Zimmer
-  fillSky(ctx, [[0, '#0B0D26'], [.6, '#191A40'], [1, '#12112A']]);
+function deskFront(ctx, x, top, w, h, sc) {
+  // Tischplatte (leicht perspektivisch) + Front
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2 + 14 * sc, top); ctx.lineTo(x + w / 2 - 14 * sc, top);
+  ctx.lineTo(x + w / 2, top + 22 * sc); ctx.lineTo(x - w / 2, top + 22 * sc); ctx.closePath();
+  ctx.fillStyle = '#8A6A4E'; ctx.fill();
+  ctx.fillStyle = '#5A4334'; ctx.fillRect(x - w / 2, top + 22 * sc, w, 9 * sc);
+  ctx.fillStyle = vgrad(ctx, top + 31 * sc, top + h, [[0, '#3E3046'], [1, '#2A2236']]);
+  ctx.fillRect(x - w / 2 + 6 * sc, top + 31 * sc, w - 12 * sc, h);
+}
+function examPaper(ctx, x, y, sc, rot, a = 1) {
   ctx.save();
-  zoomAt(ctx, 560, 1300, lerp(1, 1.06, prog(lt, 0, 7.4, E.sine)));
-  // Fenster
-  const wx = 110, wy = 700, ww = 400, wh = 560;
-  ctx.save();
-  rrect(ctx, wx, wy, ww, wh, 16);
-  ctx.clip();
-  fillSky(ctx, [[0, '#0A1030'], [1, '#2B2A62']], wy, wy + wh);
-  stars(ctx, t, 50, 51, wy, wy + wh, .9 + after * .4, wx, wx + ww);
-  crescent(ctx, wx + 270, wy + 150, 40, '#F7EDD3', 1, .44);
-  ctx.drawImage(skylineCanvas('phonewin', 420, 180, 23, { hMax: 170, win: 5, col: '#14143A', col2: '#1c1b46' }), wx - 10, wy + wh - 160);
+  ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(rot);
+  ctx.globalAlpha *= a;
+  ctx.beginPath(); ctx.moveTo(-46, -8); ctx.lineTo(46, -8); ctx.lineTo(52, 12); ctx.lineTo(-52, 12); ctx.closePath();
+  ctx.fillStyle = '#EDE6D6'; ctx.fill();
+  ctx.strokeStyle = 'rgba(70,70,110,.45)'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) { ctx.moveTo(-38 + i * 2, -3 + i * 5); ctx.lineTo(30 - i * 9, -3 + i * 5); }
+  ctx.stroke();
   ctx.restore();
-  ctx.strokeStyle = '#2C2A55'; ctx.lineWidth = 16;
-  rrect(ctx, wx, wy, ww, wh, 16); ctx.stroke();
-  ctx.lineWidth = 9;
-  ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh * .45); ctx.lineTo(wx + ww, wy + wh * .45); ctx.stroke();
-  // Vorhänge
-  ctx.fillStyle = '#2A2147';
-  ctx.beginPath(); ctx.moveTo(wx - 60, wy - 40); ctx.quadraticCurveTo(wx + 20, wy + 300, wx - 20, wy + wh + 120); ctx.lineTo(wx - 90, wy + wh + 120); ctx.lineTo(wx - 90, wy - 40); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(wx + ww + 60, wy - 40); ctx.quadraticCurveTo(wx + ww - 20, wy + 300, wx + ww + 20, wy + wh + 120); ctx.lineTo(wx + ww + 90, wy + wh + 120); ctx.lineTo(wx + ww + 90, wy - 40); ctx.fill();
-  // Mondlicht-Strahl
+}
+function scExam(ctx, t) {
+  const rt = window.RT ?? t;
+  const l = t - 26.35;
+  const offer = prog(l, .9, 1.7, E.out) * (1 - prog(l, 3.3, 4.1, E.inOut));   // Spickzettel wird hingehalten
+  const refuse = window01(l, 2.45, 3.9, .35);                                  // „Nein“-Hand
+  const shake = l > 2.5 && l < 3.5 ? Math.sin((l - 2.5) * 11) * .8 * (1 - prog(l, 3.1, 3.5)) : 0;
+  const peek = prog(l, .2, 1.0) * (1 - prog(l, 4.3, 5.2));                     // die anderen spähen
+  const seen = prog(l, 4.2, 5.6, E.inOut);                                     // „weil du weißt: Allah sieht dich“
+  // Rückwand
+  fillSky(ctx, [[0, '#14152E'], [.45, '#24254A'], [.7, '#2D2A50'], [1, '#1A1830']]);
+  // Fenster links (Abendlicht)
+  const wx = 40, wy = 860, ww = 300, wh = 420;
+  ctx.save();
+  rrect(ctx, wx, wy, ww, wh, 10); ctx.clip();
+  fillSky(ctx, [[0, '#2D2F6A'], [.55, '#C9707A'], [.82, '#F2A65E'], [1, '#F6C27A']], wy, wy + wh);
+  ctx.drawImage(skylineCanvas('examwin', 320, 150, 29, { hMax: 140, win: 5, col: '#3A2450', col2: '#4A2C5A', lit: .7 }), wx - 10, wy + wh - 140);
+  ctx.restore();
+  ctx.strokeStyle = '#3A3558'; ctx.lineWidth = 14;
+  rrect(ctx, wx, wy, ww, wh, 10); ctx.stroke();
+  ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh * .5); ctx.lineTo(wx + ww, wy + wh * .5); ctx.stroke();
+  // Lichtbahn aus dem Fenster
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const mg = ctx.createLinearGradient(wx, wy, 700, 1700);
-  mg.addColorStop(0, `rgba(190,200,255,${.07 + after * .12})`);
-  mg.addColorStop(1, 'rgba(190,200,255,0)');
-  ctx.fillStyle = mg;
-  ctx.beginPath(); ctx.moveTo(wx + 20, wy + 40); ctx.lineTo(wx + ww, wy + 40); ctx.lineTo(1000, 1760); ctx.lineTo(330, 1760); ctx.fill();
+  const lg = ctx.createLinearGradient(wx, wy, 900, 1800);
+  lg.addColorStop(0, 'rgba(255,190,130,.10)'); lg.addColorStop(1, 'rgba(255,190,130,0)');
+  ctx.fillStyle = lg;
+  ctx.beginPath(); ctx.moveTo(wx + ww, wy + 20); ctx.lineTo(wx + ww, wy + wh); ctx.lineTo(1100, 1900); ctx.lineTo(1100, 1450); ctx.fill();
   ctx.restore();
-  // Boden + Nachttisch
-  ctx.fillStyle = vgrad(ctx, 1600, 1920, [[0, '#1B1A3A'], [1, '#0E0D20']]);
-  ctx.fillRect(-100, 1600, W + 200, 400);
-  ctx.fillStyle = '#251F46';
-  rrect(ctx, 850, 1420, 190, 200, 10); ctx.fill();
-  ctx.fillStyle = '#1C1838'; ctx.fillRect(865, 1500, 160, 6);
-  // Handy liegt am Ende umgedreht auf dem Nachttisch
-  const phoneOnTable = t > 30.55;
-  if (phoneOnTable) { rrect(ctx, 905, 1404, 70, 16, 5); ctx.fillStyle = '#0f1014'; ctx.fill(); }
+  // Tafel
+  const bx = 385, by = 900, bw = 655, bh = 330;
+  ctx.fillStyle = '#5A4636'; rrect(ctx, bx - 12, by - 12, bw + 24, bh + 24, 8); ctx.fill();
+  ctx.fillStyle = vgrad(ctx, by, by + bh, [[0, '#1F3B34'], [1, '#18302A']]); ctx.fillRect(bx, by, bw, bh);
+  ctx.save();
+  ctx.fillStyle = 'rgba(235,235,222,.82)';
+  ctx.font = `italic 600 62px ${FONT_DE}`; ctx.textAlign = 'center';
+  ctx.fillText('Prüfung', bx + bw / 2, by + 92);
+  ctx.font = `400 34px ${FONT_DE}`; ctx.fillStyle = 'rgba(235,235,222,.55)';
+  ctx.textAlign = 'left';
+  ctx.fillText('1)  a² + b² = c²', bx + 50, by + 170);
+  ctx.fillText('2)  3x − 7 = 11', bx + 50, by + 225);
+  ctx.fillText('3)  …', bx + 50, by + 280);
+  ctx.fillStyle = 'rgba(235,235,222,.18)';
+  ctx.fillRect(bx + 360, by + 160, 220, 3); ctx.fillRect(bx + 380, by + 230, 180, 3);
+  ctx.restore();
+  ctx.fillStyle = '#4A3A2E'; ctx.fillRect(bx, by + bh + 10, bw, 10);
+  // Uhr (tickt)
+  const cx = 970, cy = 815;
+  circle(ctx, cx, cy, 44, '#2E2B4A'); circle(ctx, cx, cy, 38, '#E8E2D2');
+  ctx.strokeStyle = '#2A2540'; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30); ctx.lineTo(cx + Math.cos(a) * 35, cy + Math.sin(a) * 35); ctx.stroke(); }
+  const hand = (ang, len, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang - Math.PI / 2) * len, cy + Math.sin(ang - Math.PI / 2) * len); ctx.stroke(); };
+  hand(TAU * .86, 18, 4, '#2A2540'); hand(TAU * .12, 27, 3, '#2A2540');
+  hand(Math.floor(rt) / 60 * TAU, 32, 1.6, '#B8423A');
+  // Boden
+  ctx.fillStyle = vgrad(ctx, 1290, 1920, [[0, '#2A2644'], [1, '#14122A']]);
+  ctx.fillRect(-50, 1290, W + 100, 700);
+  ctx.fillStyle = 'rgba(242,166,94,.08)'; ctx.fillRect(-50, 1290, W + 100, 4);
 
-  const notifOn = prog(t, 26.5, 29.4) * (1 - off);
-  const ember = lerp(1, .42, prog(t, 26.6, 29.5)) * (1 - after) + after * 1.35;
-  const armR = { a: 'phone', b: 'down', t: off };
-  const phonePos = [0, 0];
-  const b = drawBro(ctx, 600, 1700, 1.08, {
-    t, armL: 'ember', armR, ember, headTilt: lerp(.12, -.07, after) * (1 - .2 * off), headTurn: lerp(.25, -.5, after),
-    extra: (c, J) => { if (!phoneOnTable) drawPhoneInHand(c, J.handR[0], J.handR[1] - 8, 1 - off); phonePos[0] = J.handR[0]; phonePos[1] = J.handR[1]; },
-    light: (lc, J) => { if (notifOn > 0) lightRadial(lc, J.handR[0], J.handR[1] - 70, 220, '#7FC8FF', .6 * notifOn); },
-  });
-  ctx.restore();
-  // Benachrichtigungen, die an ihm ziehen
-  const kinds = ['heart', 'play', 'chat', 'fire', 'bell', 'cam', 'heart', 'play', 'chat', 'fire'];
-  const px = 600 + 26 * 1.08, py = 1700 + (-318 + 70) * 1.08 - 20;
-  kinds.forEach((kind, i) => {
-    const ti = 26.6 + i * .28;
-    const app = E.outBack(invlerp(ti, ti + .45, t));
-    const pop = prog(t, 29.75 + i * .03, 30.25 + i * .03);
-    const ang = i * 2.4 + t * (.35 + rnd(i, 2) * .25);
-    const rad = 180 + rnd(i, 3) * 230;
-    const x = px + Math.cos(ang) * rad * (1 + pop * .4), y = py - 120 + Math.sin(ang) * rad * .7 - 60 * rnd(i, 4);
-    const a = app * (1 - pop) * notifOn / Math.max(.001, notifOn) * (notifOn > 0 ? 1 : 1 - pop);
-    if (a <= .01) return;
+  // --- hintere Reihe (kleiner) -----------------------------------------------
+  const back = [
+    { x: 300, shirt: '#4E6A8A', style: 'cap', capCol: '#2a3344', lean: .1 * peek, headTilt: .16 * peek },
+    { x: 780, shirt: '#7A5A48', style: 'short', lean: -.05 * peek, headTilt: -.12 * peek },
+  ];
+  back.forEach(p => {
     ctx.save();
-    ctx.globalAlpha = .35 * a;
-    ctx.strokeStyle = '#9ED6FF'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo((px + x) / 2, y + 80, x, y); ctx.stroke();
+    ctx.translate(p.x, 1450); ctx.rotate(p.lean); ctx.translate(-p.x, -1450);
+    drawPerson(ctx, p.x, 1555, .72, { t: rt, ...p, armL: [-30, 150], armR: [30, 150], coolCol: '#141444', coolA: .3, shadow: false });
     ctx.restore();
-    const ping = 1 + .12 * Math.max(0, Math.sin(t * 6 + i * 1.3));
-    notif(ctx, x, y, app * ping * (1 + pop * .6), kind, a, i % 3 === 0 ? (i === 0 ? '99+' : String(3 + i)) : null);
-    if (pop > 0 && pop < 1) for (let j = 0; j < 6; j++) {
-      const aa = j / 6 * TAU;
-      circle(ctx, x + Math.cos(aa) * pop * 70, y + Math.sin(aa) * pop * 70, 4, rgba('#cfe8ff', 1 - pop));
-    }
+    deskFront(ctx, p.x, 1440, 200, 120, .72);
+    examPaper(ctx, p.x, 1452, .72, 0);
   });
-  // „Allah sieht dich“ – sanftes Licht von oben
-  if (after > 0) {
-    rays(ctx, 600, 560, 9, 1500, .9, Math.PI / 2, '#FFE2A8', .08 * after);
+  // Zettel wandert zwischen den beiden hinten
+  const kp = prog(l, .3, 1.5, E.inOut);
+  if (kp > 0 && kp < 1) {
+    const x = lerp(760, 330, kp), y = 1420 - Math.sin(kp * Math.PI) * 70;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(kp * 6);
+    ctx.fillStyle = '#F2EBDC'; ctx.fillRect(-11, -8, 22, 16);
+    ctx.restore();
+  }
+
+  // --- vordere Reihe ------------------------------------------------------------
+  const deskTop = 1738;
+  // linker Nachbar späht zum Blatt des Bruders
+  ctx.save();
+  ctx.translate(175, 1760); ctx.rotate(.13 * peek); ctx.translate(-175, -1760);
+  drawPerson(ctx, 175, 1955, 1.0, { t: rt, shirt: '#3F6B66', style: 'beanie', capCol: '#5A4B66', headTilt: .2 * peek,
+    armL: [-30, 150], armR: [40, 150], coolCol: '#141444', coolA: .3, shadow: false });
+  ctx.restore();
+  // rechter Nachbar hält ihm den Spickzettel hin
+  const note = [0, 0];
+  drawPerson(ctx, 905, 1955, 1.0, {
+    t: rt, shirt: '#5E3F57', style: 'short', hood: true, headTilt: -.08 * offer,
+    armL: { a: [-30, 150], b: [-175, 40], t: offer }, armR: [30, 150], coolCol: '#141444', coolA: .3, shadow: false,
+    extra: (c, J) => {
+      note[0] = 905 + J.handL[0]; note[1] = 1955 + J.handL[1];
+      if (offer > .02) {
+        c.save(); c.translate(J.handL[0] - 14, J.handL[1] - 22); c.rotate(-.25);
+        c.fillStyle = '#F7F0E0'; c.fillRect(-26, -18, 52, 36);
+        c.strokeStyle = 'rgba(180,60,60,.7)'; c.lineWidth = 2;
+        c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-20, -10 + i * 7); c.lineTo(14 - (i % 2) * 8, -10 + i * 7); } c.stroke();
+        c.restore();
+      }
+    },
+  });
+  // der Bruder in der Mitte
+  const ember = lerp(.85, .55, prog(l, .4, 2.3)) * (1 - prog(l, 2.6, 3.8)) + prog(l, 2.6, 3.8) * lerp(1.1, 1.45, seen);
+  const writing = l < 2.45 || l > 3.9;
+  const wob = writing ? Math.sin(rt * 9) * 5 : 0;
+  const bro = drawBro(ctx, 540, 1830, 1.0, {
+    t: rt, kneel: 1, armL: 'ember', ember,
+    armR: { a: [40 + wob, 108], b: 'stop', t: refuse }, handR: refuse > .5 ? 'open' : 'fist',
+    headTilt: lerp(.16, 0, refuse) * (1 - seen * .7), headTurn: shake || (refuse > .1 ? .5 * refuse : 0),
+    coolCol: '#141444', coolA: .3,
+    light: lc => { if (seen > 0) lightLinear(lc, 0, -500, 0, 0, '#FFE2A8', .4 * seen, 0); },
+  });
+  // Tische vorne
+  deskFront(ctx, 175, deskTop, 330, 200, 1);
+  deskFront(ctx, 540, deskTop, 340, 200, 1);
+  deskFront(ctx, 905, deskTop, 330, 200, 1);
+  examPaper(ctx, 175, deskTop + 10, 1, .04);
+  examPaper(ctx, 905, deskTop + 10, 1, -.05);
+  // sein eigenes Blatt + Stift (er schreibt selbst)
+  examPaper(ctx, 545, deskTop + 10, 1.1, 0);
+  if (writing) {
+    const hx = 540 + 44 + wob, hy = deskTop + 2;
+    ctx.save();
+    ctx.strokeStyle = '#2E3A66'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(hx - 6, hy + 8); ctx.lineTo(hx + 18, hy - 26); ctx.stroke();
+    ctx.restore();
+    circle(ctx, hx, hy, 13, PAL.skin);
+    circle(ctx, hx - 3, hy - 3, 7, rgba(PAL.skinLt, .35));
+  }
+  // Blicklinien: wer abschreibt, schaut auf fremde Blätter
+  const gaze = (x0, y0, x1, y1, a) => {
+    if (a <= .01) return;
+    ctx.save(); ctx.globalAlpha = a * .55;
+    ctx.strokeStyle = '#FF8FA3'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 9]); ctx.lineDashOffset = -rt * 30;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - 60, x1, y1); ctx.stroke();
+    ctx.restore();
+  };
+  gaze(215, 1560, 520, deskTop + 8, peek);
+  gaze(330, 1240, 760, 1445, peek * .8);
+  gaze(760, 1255, 330, 1445, peek * .6);
+  // „Allah sieht dich“: sanftes Licht von oben, der Raum tritt zurück
+  if (seen > 0) {
+    ctx.save();
+    const vg = ctx.createRadialGradient(540, 1600, 200, 540, 1600, 900);
+    vg.addColorStop(0, 'rgba(8,8,24,0)'); vg.addColorStop(1, `rgba(8,8,24,${.45 * seen})`);
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    rays(ctx, 540, 640, 9, 1500, .8, Math.PI / 2, '#FFE2A8', .09 * seen);
+    glow(ctx, bro.emberPos[0] + 540, bro.emberPos[1] + 1830, 260, '#FFC46A', .25 * seen);
   }
 }
 
@@ -591,31 +670,31 @@ function scMoney(ctx, t) {
     light: lc => lightRadial(lc, 0, -200, 360, '#38F2A6', .25 * (1 - choose)),
   });
   glow(ctx, tx + 90, 1600, 200, '#FFE07A', .28 * (1 - choose));
-  // Der Bruder mit schwerem Sack
-  const tired = Math.sin(t * 2.4) * .5 + .5;
+  // Der Bruder mit dem ehrlich verdienten Brot in der Hand
   drawBro(ctx, 790, 1730, 1.04, {
-    t, armL: 'ember', armR: 'carry', ember: lerp(.9, 1.4, choose),
-    headTilt: lerp(.07 + .03 * tired, -.04, choose), headTurn: choose > 0 && t < 47.2 ? -Math.sin((t - 45.5) * 10) * .8 * (1 - prog(t, 46.6, 47.2)) : -.4,
+    t, armL: 'ember', armR: [76, 148], ember: lerp(.9, 1.4, choose),
+    headTilt: lerp(.07, -.04, choose), headTurn: choose > 0 && t < 47.2 ? -Math.sin((t - 45.5) * 10) * .8 * (1 - prog(t, 46.6, 47.2)) : -.4,
     extra: (c, J) => {
-      // Sack auf der Schulter
+      // Brotlaib
       c.save();
-      c.translate(J.handR[0] + 8, J.handR[1] - 20);
-      c.rotate(.25);
-      const sg = c.createLinearGradient(-60, 0, 60, 0);
-      sg.addColorStop(0, '#B59365'); sg.addColorStop(1, '#8A6A42');
-      c.fillStyle = sg;
-      c.beginPath(); c.ellipse(0, 0, 70, 52, 0, 0, TAU); c.fill();
-      c.fillStyle = '#6E5233'; c.fillRect(-62, -6, 18, 12);
+      c.translate(J.handR[0] + 6, J.handR[1] + 6);
+      c.rotate(.12);
+      const bg = c.createLinearGradient(0, -22, 0, 22);
+      bg.addColorStop(0, '#E2A85E'); bg.addColorStop(1, '#9A6232');
+      c.fillStyle = bg;
+      c.beginPath(); c.ellipse(0, 0, 52, 22, 0, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(255,230,180,.55)'; c.lineWidth = 3; c.lineCap = 'round';
+      c.beginPath();
+      for (let i = -1; i <= 1; i++) { c.moveTo(i * 20 - 8, -12); c.lineTo(i * 20 + 6, 6); }
+      c.stroke();
       c.restore();
+      circle(c, J.handR[0], J.handR[1], 13.5, PAL.skin);
     },
     after: (c, J) => {
-      // Schweißtropfen
-      const dt = (t * .9) % 1;
-      if (choose < .5) circle(c, 30, J.headY - 10 + dt * 30, 6, rgba('#BFE3FF', .8 * Math.sin(dt * Math.PI)));
       // Segen auf dem ehrlichen Verdienst
       if (choose > 0) {
-        glow(c, J.handR[0] + 8, J.handR[1] - 20, 160, '#FFD27A', .5 * choose);
-        sparks(c, t, J.handR[0] + 8, J.handR[1] - 40, 10, 140, { rise: 200, spread: 90, size: 4, a: choose, col: '#FFD27A' });
+        glow(c, J.handR[0], J.handR[1] - 6, 160, '#FFD27A', .5 * choose);
+        sparks(c, t, J.handR[0], J.handR[1] - 26, 10, 140, { rise: 200, spread: 90, size: 4, a: choose, col: '#FFD27A' });
       }
     },
   });
@@ -671,7 +750,7 @@ function scPrayer(ctx, t) {
   // Zuschauer
   const q = [
     { x: 760, shirt: '#5A6A8A', style: 'short', armR: { a: 'down', b: [40, -40], t: stare }, phone: 'R', screenCol: '#8FD0FF', headTilt: -.06 },
-    { x: 930, shirt: '#8A5A6A', style: 'long', hair: '#3a2420', armL: 'hip', armR: 'hip', headTilt: -.1 * stare },
+    { x: 930, shirt: '#8A5A6A', style: 'beanie', capCol: '#3a3050', armL: 'hip', armR: 'hip', headTilt: -.1 * stare },
     { x: 620, y: 1500, s: .7, shirt: '#4E7A6A', style: 'cap', capCol: '#2a3344', armR: 'heart', headTilt: -.08 * stare },
   ];
   q.forEach(o => drawPerson(ctx, o.x, o.y || 1780, o.s || 1.02, { t, ...o, coolCol: '#1a1440', coolA: .25 }));
@@ -762,7 +841,7 @@ function scStranger(ctx, t) {
       const s = 1.38 / o.d;
       const fade = clamp((o.d - .62) * 3) * clamp((8.1 - o.d) / 1.5);
       drawPerson(ctx, x, y, s, {
-        t, back: true, walk: t * 6.5 + o.i, shirt: pc[o.i % 5], pants: '#24283A', style: ['short', 'cap', 'long', 'beanie', 'bun'][o.i % 5],
+        t, back: true, walk: t * 6.5 + o.i, shirt: pc[o.i % 5], pants: '#24283A', style: ['short', 'cap', 'beanie', 'short', 'cap'][o.i % 5], hood: o.i % 5 === 3,
         capCol: '#2c3048', armR: 'phone', alpha: fade * .92, coolCol: '#0a1030', coolA: .45,
         light: lc => lightRadial(lc, 40, -260, 160, '#7CC4FF', .4),
       });
@@ -832,7 +911,7 @@ function scBurn(ctx, t) {
   const tremble = lerp(.6, 1.1, prog(t, 67, 70.5)) * (1 - close);
   drawHand(ctx, 540, 1330, 1.05, {
     t, ember: 1.25 + .2 * Math.sin(t * 4) + gold * .2, heat: lerp(.7, 1.2, prog(t, 66.8, 70)) * (1 - gold * .6),
-    tremble, close: close * .93, shimmer: true, wind: 120 * (1 - gold),
+    tremble, close: lerp(.56, .93, close), shimmer: true, wind: 120 * (1 - gold),
     light: lc => { if (gold > 0) lightRadial(lc, 0, 0, 600, '#FFD27A', .25 * gold); },
   });
   ctx.restore();
@@ -943,11 +1022,12 @@ function scClimb(ctx, t) {
 // 12  Auf dem Gipfel: Morgenlicht, Engel kommen herab (abstrakt)   88.8 – 102.7
 // ============================================================
 function scSummit(ctx, t) {
+  const rt = window.RT ?? t;
   const dawn = prog(t, 88.8, 102.7, E.sine);
   const desc = window01(t, 94.6, 102.7, 1.2);
   const peace = prog(t, 96.8, 101);
   fillSky(ctx, [[0, mixHex('#0A0F2C', '#16234F', dawn)], [.4, mixHex('#24275E', '#43508C', dawn)], [.58, mixHex('#6A4A80', '#E7946A', dawn)], [.68, mixHex('#C07070', '#F8CB82', dawn)], [1, '#2A2342']]);
-  stars(ctx, t, 90, 121, -40, 900, 1 - dawn * .85);
+  stars(ctx, rt, 90, 121, -40, 900, 1 - dawn * .85);
   // Sonne
   const sunY = lerp(1340, 1185, dawn);
   glow(ctx, 760, sunY, 900, '#FFB86A', .25 + .3 * dawn);
@@ -956,7 +1036,7 @@ function scSummit(ctx, t) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 7; i++) {
-    const x = 120 + i * 140 + Math.sin(t * .3 + i) * 20;
+    const x = 120 + i * 140 + Math.sin(rt * .3 + i) * 20;
     const g = ctx.createLinearGradient(0, 600, 0, 1700);
     g.addColorStop(0, `rgba(255,236,190,${(.05 + .09 * desc) * (.6 + .4 * rnd(i, 5))})`);
     g.addColorStop(1, 'rgba(255,236,190,0)');
@@ -965,7 +1045,7 @@ function scSummit(ctx, t) {
   }
   ctx.restore();
   for (let i = 0; i < 60; i++) {
-    const ph = ((t - 88.8) * (.07 + rnd(i, 9) * .06) + rnd(i, 10)) % 1;
+    const ph = ((rt - 100) * (.05 + rnd(i, 9) * .05) + rnd(i, 10)) % 1;
     const x = rnd(i, 11) * W + Math.sin(ph * 6 + i) * 30, y = lerp(640, 1750, ph);
     const a = Math.sin(ph * Math.PI) * (.25 + .75 * desc);
     glow(ctx, x, y, 22, '#FFE6B0', .4 * a);
@@ -987,10 +1067,10 @@ function scSummit(ctx, t) {
   for (let i = 0; i < 5; i++) {
     const ph = ((t - 96) * .06 + i * .13);
     if (ph < 0) continue;
-    bird(ctx, lerp(-80, 1160, ph % 1), 1000 + i * 40 + Math.sin(t + i) * 10, .9, t * 8 + i, rgba('#2A2140', .7 * peace));
+    bird(ctx, lerp(-80, 1160, ph % 1), 1000 + i * 40 + Math.sin(rt + i) * 10, .9, rt * 8 + i, rgba('#2A2140', .7 * peace));
   }
   drawBro(ctx, 520, 1652, 1.04, {
-    t, back: true, ember: 1.2 + .3 * desc, breath: true, coolCol: '#18204a', coolA: .3 * (1 - dawn),
+    t: rt, back: true, ember: 1.2 + .3 * desc, breath: true, coolCol: '#18204a', coolA: .3 * (1 - dawn),
     light: lc => lightLinear(lc, 0, -500, 0, 0, '#FFD08A', .35 * dawn, 0),
   });
 }
@@ -999,6 +1079,7 @@ function scSummit(ctx, t) {
 // 13  Die Glut wird zum Licht, das vor ihm herläuft     102.7 – 111.8
 // ============================================================
 function scLight(ctx, t) {
+  const rt = window.RT ?? t;
   const lift = prog(t, 107.0, 108.6, E.inOut);
   const walkK = prog(t, 106.6, 111.9, E.lin);
   fillSky(ctx, [[0, '#14204A'], [.38, '#3E4A86'], [.55, '#E08A6A'], [.62, '#F8C884'], [.66, '#FFE3A8'], [1, '#6A5A5A']]);
@@ -1022,25 +1103,25 @@ function scLight(ctx, t) {
   ctx.fill();
   ctx.restore();
   // Der Bruder geht auf die Sonne zu
-  const by = lerp(1760, 1560, walkK), bs = lerp(1.0, .66, walkK);
+  const by = lerp(1760, 1530, walkK), bs = lerp(1.0, .6, walkK);
   const bx = lerp(610, 640, walkK);
   const walking = t > 106.6;
   drawBro(ctx, bx, by, bs, {
-    t, back: true, walk: walking ? t * 5.2 : null, ember: 1.3 * (1 - lift), breath: true,
+    t: rt, back: true, walk: walking ? rt * 5.2 : null, ember: 1.3 * (1 - lift), breath: true,
     armL: { a: 'down', b: [-40, 40], t: window01(t, 105.0, 108.4, .6) }, coolCol: '#2a2050', coolA: .15,
     light: lc => lightLinear(lc, 0, -500, 0, 0, '#FFD08A', .4, 0),
   });
   // Lichtkugel: steigt auf und läuft voraus (rechts vor ihm)
   const sx = bx - 40 * bs, sy = by - 260 * bs;
-  const ox = bx + 130 * bs + Math.sin(t * 1.7) * 10, oy = by - 330 * bs - Math.sin(t * 2.1) * 12;
+  const ox = bx + 130 * bs + Math.sin(rt * 1.7) * 10, oy = by - 330 * bs - Math.sin(rt * 2.1) * 12;
   const x = lerp(sx, ox, lift), y = lerp(sy, oy, lift);
   const r = lerp(14 * bs, 34, lift);
   if (lift <= 0) return;
   glow(ctx, x, y, lerp(200, 520, lift), '#FFD48A', (.35 + .2 * lift) * clamp(lift * 5));
-  if (lift < .6) drawEmber(ctx, x, y, 13 * bs * (1 - lift), t, 1.2 * clamp(lift * 5), { sparks: false });
+  if (lift < .6) drawEmber(ctx, x, y, 13 * bs * (1 - lift), rt, 1.2 * clamp(lift * 5), { sparks: false });
   circle(ctx, x, y, r * lift, rgba('#FFF8E2', .95 * lift));
   glow(ctx, x, y, r * 3, '#FFFFFF', .5 * lift);
-  sparks(ctx, t, x, y + 10, 16, 777, { rise: 160, spread: 70, size: 4, a: .3 + .7 * lift, col: '#FFE6A8' });
+  sparks(ctx, rt, x, y + 10, 16, 777, { rise: 160, spread: 70, size: 4, a: .3 + .7 * lift, col: '#FFE6A8' });
   if (lift > .3) {
     // Lichtspur auf dem Boden vor ihm
     ctx.save();
@@ -1085,21 +1166,14 @@ function scDua(ctx, t) {
     const ph = (lt * .05 + i * .2) % 1;
     bird(ctx, lerp(1150, -100, ph), 900 + i * 50 + Math.sin(t * .8 + i) * 14, .8, t * 7 + i, 'rgba(50,40,70,.6)');
   }
-  // aufsteigende Lichtpunkte
-  sparks(ctx, t, 540, 1420, 18, 909, { rise: 700, spread: 500, size: 3.5, life: 4, a: .6, col: '#FFE6B0', drift: 40 });
   const z = lerp(1, 1.08, prog(lt, 0, 14.5, E.sine));
   ctx.save();
   zoomAt(ctx, 540, 1500, z);
-  const raise = prog(t, 116.6, 117.4, E.inOut);
+  // Bittgebet: beide Hände offen erhoben (Handflächen zum Himmel) – keine Glut
   drawBro(ctx, 540, 1640, 1.2, {
-    t, kneel: 1, armL: { a: 'heart', b: 'dua', t: raise }, armR: { a: 'heart', b: 'dua', t: raise },
-    handL: raise > .5 ? 'cup' : 'fist', handR: raise > .5 ? 'cup' : 'fist', headTilt: .1 * raise, breath: true,
-    coolCol: '#2a3060', coolA: .12,
-    light: (lc, J) => { lightRadial(lc, 0, J.shoulderY + 60, 200, '#FFC46A', .35); lightLinear(lc, 300, 0, -100, 0, '#FFE0A8', .3, 0); },
-    after: (c, J) => {
-      glow(c, 0, J.shoulderY + 70, 170, '#FFB45A', .4 + .1 * Math.sin(t * 2));
-      circle(c, 0, J.shoulderY + 70, 9, rgba('#FFF2C8', .9));
-    },
+    t: window.RT ?? t, kneel: 1, armL: 'duaUp', armR: 'duaUp', handL: 'palm', handR: 'palm',
+    headTilt: .06, breath: true, coolCol: '#2a3060', coolA: .12,
+    light: lc => lightLinear(lc, 300, 0, -100, 0, '#FFE0A8', .3, 0),
   });
   ctx.restore();
 }
@@ -1141,7 +1215,7 @@ const SCENES = [
   { a: 6.2, b: 13.35, f: scHand },
   { a: 13.35, b: 23.15, f: scHill },
   { a: 23.15, b: 26.35, f: scCrowd },
-  { a: 26.35, b: 33.8, f: scPhone },
+  { a: 26.35, b: 33.8, f: scExam },
   { a: 33.8, b: 40.55, f: scFriends },
   { a: 40.55, b: 48.2, f: scMoney },
   { a: 48.2, b: 53.0, f: scPrayer },

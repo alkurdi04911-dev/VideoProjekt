@@ -37,6 +37,7 @@ const POSE = {
   phone: s => [26, 70],
   heart: s => [s * -4, 50],
   dua: s => [s * 46, 66],
+  duaUp: s => [s * 40, 24],
   fold: s => [s * -14, 52],
   carry: s => [s * 70, -30],
   bread: s => [s * 36, 96],
@@ -68,6 +69,18 @@ function drawArm(ctx, sx, sy, tx, ty, outward, col, colSh, skin, w = 30, hand = 
     ellipse(ctx, 0, 6, 15, 18, skin);
     for (let i = 0; i < 4; i++) capsule(ctx, -9 + i * 6, 0, -10 + i * 6.6, 22 + (i === 1 || i === 2 ? 4 : 0), 6, skin);
     capsule(ctx, 12, 10, 20, -2, 7, skin);
+    ctx.restore();
+  } else if (hand === 'palm') {
+    // offene Handfläche, Finger in Unterarmrichtung (Bittgebet), Daumen außen
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(ang + Math.PI / 2);
+    ellipse(ctx, 0, -6, 16, 18, skin);
+    for (let i = 0; i < 4; i++) capsule(ctx, -10.5 + i * 7, -16, -11.5 + i * 7.6, -36 - (i === 1 || i === 2 ? 4 : 0), 6.6, skin);
+    capsule(ctx, outward * 13, -2, outward * 22, -17, 7, skin);
+    ellipse(ctx, 0, -8, 9, 10, rgba(PAL.skinLt, .35));
+    ctx.strokeStyle = rgba(PAL.skinSh, .55); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-9, -12); ctx.quadraticCurveTo(0, -6, 9, -14); ctx.stroke();
     ctx.restore();
   } else if (hand === 'cup') {
     ctx.save();
@@ -558,7 +571,8 @@ function drawHand(ctx, x, y, s, o = {}) {
   };
   const fingers = cx => {
     // Daumen
-    const tb = [118, 54], tj = [lerp(186, 150, c), lerp(-2, 20, c)], tt = [lerp(212, 30, c), lerp(-70, 34, c)];
+    const ct = clamp(c * 1.55);   // der Daumen legt sich früher über die Glut
+    const tb = [118, 54], tj = [lerp(186, 150, ct), lerp(-2, 20, ct)], tt = [lerp(212, 30, ct), lerp(-70, 34, ct)];
     polyline(cx, [tb, tj, tt], 80, '#A9775C');
     polyline(cx, [tb, tj, tt], 72, PAL.skin);
     circle(cx, tt[0], tt[1], 26, rgba('#E2B596', .5));

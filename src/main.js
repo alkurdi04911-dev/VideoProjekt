@@ -22,17 +22,19 @@ function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  let i = SCENES.findIndex(s => t < s.b);
-  if (i < 0) i = SCENES.length - 1;
+  const S = TIMELINE;
+  window.RT = t;
+  let i = S.findIndex(s => t < s.b);
+  if (i < 0) i = S.length - 1;
   // Übergang zum Vorgänger?
-  if (i > 0 && t < SCENES[i].a + TR / 2) i -= 1;
-  drawScene(ctx, SCENES[i], t);
-  const nxt = SCENES[i + 1];
-  if (nxt && t > SCENES[i].b - TR / 2) {
-    const k = smooth(invlerp(SCENES[i].b - TR / 2, SCENES[i].b + TR / 2, t));
+  if (i > 0 && t < S[i].a + TR / 2) i -= 1;
+  drawScene(ctx, S[i], sceneTime(S[i], t));
+  const nxt = S[i + 1];
+  if (nxt && t > S[i].b - TR / 2) {
+    const k = smooth(invlerp(S[i].b - TR / 2, S[i].b + TR / 2, t));
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.clearRect(0, 0, W, H);
-    drawScene(bctx, nxt, t);
+    drawScene(bctx, nxt, sceneTime(nxt, t));
     ctx.save();
     ctx.globalAlpha = k;
     const z = lerp(1.035, 1, k);
@@ -42,8 +44,9 @@ function render(t) {
   }
   drawCaptions(ctx, t);
   filmLook(ctx, Math.round(t * FPS));
+  drawWatermark(ctx);
   // Ein- und Ausblenden
-  const fade = Math.max(1 - invlerp(0, .7, t), invlerp(DURATION - 1.2, DURATION - .05, t));
+  const fade = Math.max(1 - invlerp(0, .7, t), invlerp(DURATION2 - 1.2, DURATION2 - .05, t));
   if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
 }
 
@@ -58,5 +61,5 @@ async function loadFonts() {
 }
 window.render = render;
 window.loadFonts = loadFonts;
-window.DURATION = DURATION;
+window.DURATION = DURATION2;
 window.FPS = FPS;

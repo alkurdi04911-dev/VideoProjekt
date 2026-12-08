@@ -8,7 +8,26 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 133.0
+# Zeitpunkte unten sind in der ursprünglichen Szenenzeit (Take 1) notiert und werden
+# über diese Ankerpunkte auf die Zeitleiste der Stimme v3 (Adam, Take 1) abgebildet (wie src/timeline.js).
+ANCHORS = [(0, 0), (0.08, 0.13), (2.0, 4.08), (6.2, 9.0), (6.38, 9.187), (12.04, 16.267), (13.35, 17.75),
+           (13.57, 17.893), (15.97, 20.16), (18.88, 23.52), (23.04, 27.5), (23.15, 28.1), (24.48, 29.36),
+           (26.35, 30.96), (28.75, 33.2), (30.55, 34.88), (31.85, 36.08), (33.8, 37.9), (34.0, 38.0),
+           (35.92, 39.88), (38.24, 42.4), (40.55, 45.0), (40.78, 45.2), (42.8, 47.2), (45.44, 49.84),
+           (48.2, 52.62), (48.3, 52.72), (50.8, 55.36), (53.0, 57.34), (55.6, 59.92), (59.0, 64.16),
+           (64.12, 69.84), (66.8, 80.5), (68.9, 82.64), (71.27, 84.933), (75.7, 89.06), (76.72, 91.38),
+           (77.82, 92.453), (79.08, 93.733), (82.96, 97.84), (88.8, 104.12), (89.6, 106.2), (92.5, 121.05),
+           (94.96, 126.64), (96.88, 128.8), (99.28, 131.28), (102.7, 135.07), (105.23, 137.68), (106.96, 139.9),
+           (108.9, 145.12), (111.8, 162.27), (117.18, 167.92), (121.68, 172.08), (126.3, 177.05), (133.0, 183.75)]
+_AO, _AN = map(np.array, zip(*ANCHORS))
+
+
+def T(x):
+    """Szenenzeit (Take 1) → Zeit in der neuen Fassung."""
+    return np.interp(x, _AO, _AN)
+
+
+DUR = float(_AN[-1])
 N = int(SR * DUR)
 t = np.arange(N) / SR
 rng = np.random.default_rng(2260)
@@ -17,7 +36,7 @@ rng = np.random.default_rng(2260)
 def env(points):
     """Hüllkurve aus (zeit, wert)-Punkten."""
     xs, ys = zip(*points)
-    return np.interp(t, xs, ys).astype(np.float32)
+    return np.interp(t, T(np.array(xs, float)), ys).astype(np.float32)
 
 
 def shaped_noise(fn, n=N, seed=None):
@@ -43,7 +62,7 @@ def stereo(fn, seed):
 
 
 def add_at(buf, start, sig, gain=1.0):
-    i = int(start * SR)
+    i = int(T(start) * SR)
     if i >= len(buf):
         return
     j = min(len(buf), i + len(sig))
@@ -95,26 +114,21 @@ def crackle(rate, length):
 cr = crackle(38, DUR)
 cr = np.fft.irfft(np.fft.rfft(cr) * band(900, 7000, 1)(np.fft.rfftfreq(N, 1 / SR)), N).astype(np.float32)
 cr /= (np.abs(cr).max() + 1e-9)
-c_env = env([(0, 0), (4.9, 0), (5.0, .55), (6.2, .5), (13.0, .62), (13.6, .2), (23, .16), (23.2, .1), (53, .1), (66.6, .14),
-             (66.9, .7), (71.3, .75), (72.6, .3), (75.7, .14), (88.8, .1), (102.7, .14), (107.5, .05), (126.3, .04),
+c_env = env([(0, 0), (.5, .2), (3.0, .35), (4.9, .4), (5.1, .6), (6.2, .5), (13.0, .62), (13.6, .2), (23, .16), (23.2, .1), (53, .1), (66.6, .14),
+             (66.9, .7), (71.3, .75), (72.6, .3), (75.7, .14), (88.8, .1), (102.7, .14), (107.5, .05), (111.5, .03), (112.0, 0), (126.3, 0),
              (126.8, .3), (131, .25), (133, 0)])
 mix += np.stack([cr, np.roll(cr, 37)], 1) * c_env[:, None] * .55
 # Glutrauschen (sanftes Brennen)
 burn = stereo(band(200, 2500, 1), 41)
 mix += burn * (c_env * .25)[:, None] * .35
 
-# --- Aufprall der Glut in der Hand (4.95 s) ---------------------------------------
-ln = int(1.6 * SR)
+# --- Die Hand greift fester zu, die Glut flammt auf (4.95 s) ---------------------------
+ln = int(1.8 * SR)
 tt = np.arange(ln) / SR
-thump = (np.sin(2 * np.pi * (70 - 25 * tt) * tt) * np.exp(-tt * 6)).astype(np.float32)
-sizzle = (shaped_noise(band(2500, 10000), n=ln, seed=5) * np.exp(-tt * 2.2)).astype(np.float32)
-add_at(mix, 4.95, thump, .5)
-add_at(mix, 4.95, np.stack([sizzle, sizzle], 1), .14)
-# Funken-Zischen beim Fallen
-ln = int(4.3 * SR)
-tt = np.arange(ln) / SR
-fall = shaped_noise(band(3000, 9000), n=ln, seed=6) * np.clip(tt / 4.3, 0, 1) ** 2 * .1
-add_at(mix, 0.6, np.stack([fall * .7, fall], 1), 1)
+flare = shaped_noise(band(150, 2500, 1), n=ln, seed=5) * np.sin(np.pi * np.clip(tt / 1.8, 0, 1)) ** 2
+add_at(mix, 4.85, np.stack([flare, np.roll(flare, 220)], 1), .16)
+sizzle = (shaped_noise(band(2500, 10000), n=ln, seed=6) * np.exp(-tt * 2.6)).astype(np.float32)
+add_at(mix, 4.95, np.stack([sizzle, sizzle], 1), .08)
 
 # --- Übergänge (Whoosh) -------------------------------------------------------------
 cuts = [6.2, 13.35, 23.15, 26.35, 33.8, 40.55, 48.2, 53.0, 66.8, 75.7, 88.8, 102.7, 111.8, 126.3]
@@ -126,23 +140,26 @@ for i, c in enumerate(cuts):
     n2 = shaped_noise(band(250, 3000, 1), n=ln, seed=200 + i)
     add_at(mix, c - .75, np.stack([n1 * bell, n2 * bell], 1), .09)
 
-# --- Benachrichtigungen platzen (29.75 – 30.3) --------------------------------------
-for k in range(10):
-    st = 29.75 + k * .03 + rng.random() * .3
-    ln = int(.05 * SR)
-    pop = (rng.standard_normal(ln) * np.exp(-np.linspace(0, 10, ln))).astype(np.float32)
-    pop = np.fft.irfft(np.fft.rfft(pop) * band(800, 4000)(np.fft.rfftfreq(ln, 1 / SR)), ln).astype(np.float32)
-    add_at(mix, st, pop, .25)
+# --- Prüfung (neue Zeit 31 – 37.9): Uhr tickt, Stift kratzt ----------------------------
+def add_new(buf, start, sig, gain=1.0):
+    i = int(start * SR)
+    j = min(len(buf), i + len(sig))
+    if sig.ndim == 1:
+        buf[i:j] += (sig[:j - i] * gain)[:, None]
+    else:
+        buf[i:j] += sig[:j - i] * gain
 
-# --- Münzen (klirren beim Fallen, 40.8 – 45.5) --------------------------------------
-for k in range(36):
-    st = 40.8 + rng.random() * 4.6
-    ln = int(.18 * SR)
+for sec in range(31, 38):
+    ln = int(.012 * SR)
+    tick = (rng.standard_normal(ln) * np.exp(-np.linspace(0, 8, ln))).astype(np.float32)
+    tick = np.fft.irfft(np.fft.rfft(tick) * band(2500, 9000)(np.fft.rfftfreq(ln, 1 / SR)), ln).astype(np.float32)
+    add_new(mix, float(sec), tick, .5)
+for a0, a1 in ((31.2, 33.2), (34.7, 37.6)):
+    ln = int((a1 - a0) * SR)
     tt = np.arange(ln) / SR
-    f0 = rng.uniform(3200, 5200)
-    clink = (np.sin(2 * np.pi * f0 * tt) + .5 * np.sin(2 * np.pi * f0 * 2.76 * tt)) * np.exp(-tt * 38)
-    pan = rng.random()
-    add_at(mix, st, np.stack([clink * (1 - pan), clink * pan], 1).astype(np.float32), .035)
+    scratch = shaped_noise(band(2000, 7000, 1), n=ln, seed=int(a0 * 10))
+    am = (0.5 + 0.5 * np.sin(2 * np.pi * 1.45 * tt * 2)) ** 3 * np.clip(tt / .2, 0, 1) * np.clip((len(tt) / SR - tt) / .2, 0, 1)
+    add_new(mix, a0, (scratch * am).astype(np.float32), .05)
 
 # --- Herzschlag beim Brennen (66.8 – 71.3) -----------------------------------------
 for k in range(6):
