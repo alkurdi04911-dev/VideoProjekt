@@ -198,11 +198,11 @@ function scIntro(ctx, t) {
   // warmes Licht, das mit der Hand von unten ins Bild steigt
   glow(ctx, 540, handY - 20, 900, '#FF8A3A', .16 + .1 * flare);
   drawHand(ctx, 540, handY, s, {
-    t: rt, ember, heat: lerp(.15, .45, prog(t, 1.5, 6)), close: lerp(.22, .46, grasp) + .08 * grip,
+    t: rt, ember, heat: lerp(.15, .45, prog(t, 1.5, 6)), close: lerp(.02, .2, grasp) + .1 * grip,
     tremble: .12 + .9 * flare + .25 * grip, rot: Math.sin(rt * .7) * .015 - .02 * (1 - rise),
   });
   if (flare > 0) {
-    const ey = handY - 6 * s;
+    const ey = handY + 4 * s;
     glow(ctx, 540, ey, 700, '#FFB565', .35 * flare);
     glow(ctx, 540, ey, 220, '#FFF3D0', .45 * flare);
     for (let i = 0; i < 22; i++) {
@@ -237,7 +237,7 @@ function scHand(ctx, t) {
   zoomAt(ctx, 540, 1320, z);
   drawHand(ctx, 540, 1330, 1.05, {
     t: rt, ember: 1.05 + .12 * Math.sin(rt * 2.2), heat: lerp(.3, .8, prog(t, 6.2, 13)),
-    close: .54 + .03 * Math.sin(rt * 1.3) + .04 * prog(t, 9, 13),
+    close: .26 + .03 * Math.sin(rt * 1.3) + .06 * prog(t, 9, 13),
     tremble: lerp(.08, .5, prog(t, 8, 13)), shimmer: true, rot: Math.sin(rt * .7) * .015,
   });
   ctx.restore();
@@ -911,13 +911,13 @@ function scBurn(ctx, t) {
   const tremble = lerp(.6, 1.1, prog(t, 67, 70.5)) * (1 - close);
   drawHand(ctx, 540, 1330, 1.05, {
     t, ember: 1.25 + .2 * Math.sin(t * 4) + gold * .2, heat: lerp(.7, 1.2, prog(t, 66.8, 70)) * (1 - gold * .6),
-    tremble, close: lerp(.56, .93, close), shimmer: true, wind: 120 * (1 - gold),
+    tremble, close: lerp(.32, 1, close), shimmer: true, wind: 120 * (1 - gold),
     light: lc => { if (gold > 0) lightRadial(lc, 0, 0, 600, '#FFD27A', .25 * gold); },
   });
   ctx.restore();
   // Licht dringt durch die Finger
   if (close > .3) {
-    const ex = 540, ey = 1300 + (1330 - 6 * 1.05 - 1300) * z;
+    const ex = 540, ey = 1300 + (1330 + 4 * 1.05 - 1300) * z;
     rays(ctx, ex, ey, 13, 1100, 2.6, -Math.PI / 2, '#FFD38A', .14 * close);
     glow(ctx, ex, ey, 520, '#FFC46A', .35 * gold);
     sparks(ctx, t, ex, ey - 60, 24, 333, { rise: 700, spread: 360, size: 5, life: 2.4, a: gold, col: '#FFD27A' });

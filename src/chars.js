@@ -533,103 +533,212 @@ function drawPerson(ctx, x, y, s, o = {}) {
 }
 
 // ---------------- Große Hand (Ich-Perspektive) ----------------
+// Die Kohle liegt in der hohlen Hand. Die Finger kommen von oben und krümmen sich über die Glut
+// (Fingernägel zum Betrachter), der Daumen legt sich von links darum, der Handballen trägt sie
+// von unten. close: 0 = locker umfasst (Kohle gut sichtbar) … 1 = Faust (Licht dringt durch die Spalten)
 const FINGERS = [
-  { bx: 98, by: -104, L: 200, w: 64, a: .11 },
-  { bx: 32, by: -118, L: 226, w: 67, a: .02 },
-  { bx: -34, by: -112, L: 206, w: 63, a: -.06 },
-  { bx: -94, by: -92, L: 160, w: 55, a: -.17 },
+  // x: Lage am Knöchel, top: höchster Punkt (gebeugtes Mittelgelenk), w: Breite, tip: Fingerspitze (x-Versatz, y bei close 0/1)
+  { x: -84, top: -168, w: 60, dx: 9, tip0: -78, tip1: 66 },
+  { x: -25, top: -186, w: 64, dx: 3, tip0: -86, tip1: 74 },
+  { x: 35, top: -178, w: 61, dx: -4, tip0: -80, tip1: 70 },
+  { x: 90, top: -152, w: 52, dx: -11, tip0: -62, tip1: 58 },
 ];
+function fingerPath(cx, x0, y0, x1, y1, w) {
+  // Kapsel von (x0,y0) oben nach (x1,y1) unten mit runden Enden
+  const a = Math.atan2(y1 - y0, x1 - x0), r = w / 2;
+  cx.beginPath();
+  cx.arc(x0, y0, r, a + Math.PI / 2, a - Math.PI / 2);
+  cx.arc(x1, y1, r, a - Math.PI / 2, a + Math.PI / 2);
+  cx.closePath();
+}
 function drawHand(ctx, x, y, s, o = {}) {
   const t = o.t || 0, c = clamp(o.close || 0), heat = o.heat || 0;
   const tr = (o.tremble || 0) * 5;
-  const emberR = o.emberR || 50;
+  const emberR = o.emberR || 64;
   const ember = o.ember || 0;
-  const emberPos = [0, -6];
+  const emberPos = [4, 4];
+  const [EX, EY] = emberPos;
+  const cc = c;
   ctx.save();
   ctx.translate(x + Math.sin(t * 43) * tr + Math.sin(t * 27) * tr * .6, y + Math.cos(t * 37) * tr * .5);
   ctx.scale(s, s);
   ctx.rotate(o.rot || 0);
-  const handShape = cx => {
+  const OUT = '#7E5240';
+  // ---- hinten: Unterarm, Ärmel, Handfläche (die Mulde, in der die Kohle liegt)
+  const back = cx => {
+    cx.lineJoin = 'round';
     // Unterarm
     cx.beginPath();
-    cx.moveTo(-118, 150); cx.lineTo(-150, 1000); cx.lineTo(150, 1000); cx.lineTo(118, 150); cx.closePath();
+    cx.moveTo(-112, 170); cx.lineTo(-150, 1000); cx.lineTo(150, 1000); cx.lineTo(112, 170); cx.closePath();
     cx.fillStyle = PAL.skin; cx.fill();
-    // Handfläche
+    // Handfläche (innen, Mulde)
     cx.beginPath();
-    cx.moveTo(-116, 160);
-    cx.bezierCurveTo(-156, 80, -160, -40, -138, -96);
-    cx.bezierCurveTo(-110, -128, 110, -138, 132, -104);
-    cx.bezierCurveTo(160, -40, 160, 80, 116, 160);
+    cx.moveTo(-118, 190);
+    cx.bezierCurveTo(-168, 110, -150, -40, -108, -116);
+    cx.bezierCurveTo(-70, -140, 70, -140, 104, -110);
+    cx.bezierCurveTo(150, -40, 160, 110, 118, 190);
     cx.closePath();
-    const pg = cx.createRadialGradient(0, -20, 10, 0, 0, 190);
-    pg.addColorStop(0, '#E4BA9B'); pg.addColorStop(1, '#C48F70');
+    const pg = cx.createRadialGradient(EX, EY, 20, EX, EY + 20, 170);
+    pg.addColorStop(0, '#8E553E'); pg.addColorStop(.6, '#A8725A'); pg.addColorStop(1, PAL.skin);
     cx.fillStyle = pg; cx.fill();
-    // Handlinien
-    cx.strokeStyle = rgba('#9C6B52', .45); cx.lineWidth = 3.4; cx.lineCap = 'round';
-    cx.beginPath();
-    cx.moveTo(-120, -30); cx.quadraticCurveTo(-20, -10, 70, -62);
-    cx.moveTo(-122, 20); cx.quadraticCurveTo(-30, 40, 40, 10);
-    cx.moveTo(70, 120); cx.quadraticCurveTo(10, 40, 40, -40);
-    cx.stroke();
+    cx.strokeStyle = OUT; cx.lineWidth = 5; cx.stroke();
     // Ärmel (Gewand)
     cx.beginPath();
-    cx.moveTo(-168, 330); cx.lineTo(-196, 1010); cx.lineTo(196, 1010); cx.lineTo(168, 330);
-    cx.quadraticCurveTo(0, 352, -168, 330);
+    cx.moveTo(-168, 360); cx.lineTo(-196, 1010); cx.lineTo(196, 1010); cx.lineTo(168, 360);
+    cx.quadraticCurveTo(0, 382, -168, 360);
     cx.closePath();
     const sg = cx.createLinearGradient(-190, 0, 190, 0);
     sg.addColorStop(0, '#F4EFE6'); sg.addColorStop(1, '#CFC5B3');
     cx.fillStyle = sg; cx.fill();
     cx.strokeStyle = rgba(PAL.thobeDk, .6); cx.lineWidth = 4;
-    cx.beginPath(); cx.moveTo(-170, 372); cx.quadraticCurveTo(0, 394, 170, 372); cx.stroke();
+    cx.beginPath(); cx.moveTo(-170, 402); cx.quadraticCurveTo(0, 424, 170, 402); cx.stroke();
   };
-  const fingers = cx => {
-    // Daumen
-    const ct = clamp(c * 1.55);   // der Daumen legt sich früher über die Glut
-    const tb = [118, 54], tj = [lerp(186, 150, ct), lerp(-2, 20, ct)], tt = [lerp(212, 30, ct), lerp(-70, 34, ct)];
-    polyline(cx, [tb, tj, tt], 80, '#A9775C');
-    polyline(cx, [tb, tj, tt], 72, PAL.skin);
-    circle(cx, tt[0], tt[1], 26, rgba('#E2B596', .5));
-    // Finger
-    FINGERS.forEach((f, i) => {
-      const dir = -Math.PI / 2 + f.a;
-      const l1 = f.L * .55, l2 = f.L * .5;
-      const fc = clamp(c * (1.05 - i * .03));
-      const p1 = [f.bx + Math.cos(dir) * l1 * lerp(1, .32, fc), f.by + Math.sin(dir) * l1 * lerp(1, .32, fc)];
-      const d2 = dir + fc * Math.PI * .96 * (1 - .05 * i);
-      const p2 = [p1[0] + Math.cos(d2) * l2 * lerp(1, 1.78, fc), p1[1] + Math.sin(d2) * l2 * lerp(1, 1.78, fc)];
-      polyline(cx, [[f.bx, f.by + 20], p1, p2], f.w + 8, '#A9775C');
-      polyline(cx, [[f.bx, f.by + 20], p1, p2], f.w, i % 2 ? '#CF9C7E' : PAL.skin);
-      // Fingerkuppe heller
-      circle(cx, p2[0], p2[1], f.w * .33, rgba('#E6BEA2', .55));
-      // Knöchel-Falte
-      cx.strokeStyle = rgba('#9C6B52', .5); cx.lineWidth = 3;
+  // Fingerspitzen-Positionen (auch für das Licht in den Spalten)
+  const F = FINGERS.map((f, i) => {
+    const k = clamp(cc * (1.04 - i * .02) + (i === 3 ? .04 : 0));
+    const tipY = lerp(f.tip0, f.tip1, k);
+    const tipX = f.x + f.dx * (1 + k * .8);
+    const topY = f.top + k * 22;                       // beim Zudrücken rollt der Knöchel etwas nach vorn
+    return { ...f, tipX, tipY, topY, k };
+  });
+  // Daumen: liegt links an der Kohle und legt sich beim Zudrücken quer über die Fingerspitzen
+  const th = {
+    b: [-116, 178],
+    j: [lerp(-156, -142, cc), lerp(46, 70, cc)],
+    tip: [lerp(-100, 6, cc), lerp(-44, 46, cc)],
+  };
+  // ---- vorne: Handballen-Rand, Finger, Daumen
+  const front = cx => {
+    cx.lineJoin = 'round'; cx.lineCap = 'round';
+    // Handballen: der vordere Rand der Mulde verdeckt den unteren Teil der Kohle
+    cx.beginPath();
+    cx.moveTo(-150, -4);
+    cx.bezierCurveTo(-110, 66, 70, 82, 142, -30);
+    cx.bezierCurveTo(166, 60, 160, 140, 118, 196);
+    cx.lineTo(-118, 196);
+    cx.bezierCurveTo(-170, 120, -170, 40, -150, -4);
+    cx.closePath();
+    const hg = cx.createLinearGradient(0, 40, 0, 200);
+    hg.addColorStop(0, '#D7A889'); hg.addColorStop(1, PAL.skin);
+    cx.fillStyle = hg; cx.fill();
+    cx.strokeStyle = OUT; cx.lineWidth = 5;
+    cx.beginPath(); cx.moveTo(-150, -4); cx.bezierCurveTo(-110, 66, 70, 82, 142, -30); cx.stroke();
+    // Handlinien auf dem Ballen
+    cx.strokeStyle = rgba('#93624A', .45); cx.lineWidth = 3.2;
+    cx.beginPath();
+    cx.moveTo(-96, 112); cx.quadraticCurveTo(-20, 150, 70, 104);
+    cx.moveTo(-40, 96); cx.quadraticCurveTo(-60, 140, -30, 182);
+    cx.stroke();
+    // Finger (von außen nach innen gezeichnet, damit sich die Ränder sauber überlappen)
+    [3, 0, 2, 1].forEach(i => {
+      const f = F[i];
+      // dunkle Kontur
+      fingerPath(cx, f.x, f.topY, f.tipX, f.tipY, f.w + 9);
+      cx.fillStyle = OUT; cx.fill();
+      fingerPath(cx, f.x, f.topY, f.tipX, f.tipY, f.w);
+      const g = cx.createLinearGradient(0, f.topY - f.w / 2, 0, f.tipY + f.w / 2);
+      g.addColorStop(0, '#B98466'); g.addColorStop(.45, i % 2 ? '#CC9A7C' : PAL.skin); g.addColorStop(1, '#D9AA8B');
+      cx.fillStyle = g; cx.fill();
+      // seitlicher Glanz
+      cx.save();
+      fingerPath(cx, f.x, f.topY, f.tipX, f.tipY, f.w); cx.clip();
+      cx.globalAlpha = .35;
+      capsule(cx, f.x - f.w * .2, f.topY, f.tipX - f.w * .2, f.tipY - f.w * .1, f.w * .22, '#F0CDB2');
+      cx.restore();
+      // Knöchel (gebeugtes Mittelgelenk oben)
+      cx.strokeStyle = rgba('#8F5F48', .55); cx.lineWidth = 2.6;
       cx.beginPath();
-      cx.moveTo(p1[0] - f.w * .28, p1[1]); cx.lineTo(p1[0] + f.w * .28, p1[1]);
+      cx.arc(f.x, f.topY + f.w * .42, f.w * .24, Math.PI * 1.22, Math.PI * 1.78);
+      const kx = f.x + Math.cos(Math.PI * 1.25) * f.w * .17, ky = f.topY + f.w * .62 + Math.sin(Math.PI * 1.25) * f.w * .17;
+      cx.moveTo(kx, ky);
+      cx.arc(f.x, f.topY + f.w * .62, f.w * .17, Math.PI * 1.25, Math.PI * 1.75);
       cx.stroke();
+      // Falte am Endgelenk
+      const my = lerp(f.topY, f.tipY, .56), mx = lerp(f.x, f.tipX, .56);
+      cx.beginPath(); cx.moveTo(mx - f.w * .26, my); cx.quadraticCurveTo(mx, my + 5, mx + f.w * .26, my); cx.stroke();
+      // Fingernagel (die Fingerspitze zeigt nach unten zur Kohle)
+      const ny = f.tipY - f.w * .12;
+      cx.beginPath();
+      cx.ellipse(f.tipX, ny, f.w * .29, f.w * .36, 0, 0, TAU);
+      const ng = cx.createLinearGradient(0, ny - f.w * .36, 0, ny + f.w * .36);
+      ng.addColorStop(0, '#E9C3AE'); ng.addColorStop(1, '#F6DCCB');
+      cx.fillStyle = ng; cx.fill();
+      cx.strokeStyle = rgba('#9C6B52', .55); cx.lineWidth = 2.2; cx.stroke();
+      ellipse(cx, f.tipX, ny + f.w * .22, f.w * .2, f.w * .07, rgba('#FFFFFF', .35));
     });
+    // Daumenballen (links) und Daumen
+    polyline(cx, [[th.b[0] + 14, th.b[1]], th.b, th.j], 84, OUT);
+    polyline(cx, [th.j, th.tip], 66, OUT);
+    polyline(cx, [[th.b[0] + 14, th.b[1]], th.b, th.j], 75, PAL.skin);
+    polyline(cx, [th.j, th.tip], 57, PAL.skin);
+    circle(cx, th.j[0], th.j[1], 33, PAL.skin);
+    capsule(cx, lerp(th.j[0], th.tip[0], .3) - 8, lerp(th.j[1], th.tip[1], .3) - 10, th.tip[0] - 6, th.tip[1] - 8, 18, rgba('#EDC6AA', .45));
+    // Daumennagel
+    const ta = Math.atan2(th.tip[1] - th.j[1], th.tip[0] - th.j[0]);
+    cx.save();
+    cx.translate(th.tip[0] - Math.cos(ta) * 4, th.tip[1] - Math.sin(ta) * 4);
+    cx.rotate(ta);
+    cx.beginPath(); cx.ellipse(0, -7, 19, 14, 0, 0, TAU);
+    cx.fillStyle = '#F1D3C0'; cx.fill();
+    cx.strokeStyle = rgba('#9C6B52', .55); cx.lineWidth = 2.2; cx.stroke();
+    cx.restore();
+    // Falte am Daumengelenk
+    cx.strokeStyle = rgba('#8F5F48', .5); cx.lineWidth = 2.6;
+    cx.beginPath(); cx.arc(th.j[0], th.j[1], 22, ta - 2.2, ta - 1.2); cx.stroke();
   };
-  litDraw(ctx, handShape, lc => {
+  const ep = clamp(ember, 0, 1.5);
+  litDraw(ctx, back, lc => {
     if (ember > 0) {
-      lightRadial(lc, emberPos[0], emberPos[1], 360, '#FF7A2E', .5 * clamp(ember, 0, 1.4));
-      lightRadial(lc, emberPos[0], emberPos[1], 170, '#FF3A12', .45 * heat);
+      lightRadial(lc, EX, EY, 220, '#FF6A22', .7 * ep);
+      lightRadial(lc, EX, EY, 120, '#FFB04A', .5 * ep);
+      lightRadial(lc, EX, EY, 170, '#FF3A12', .4 * heat);
     }
-    lightLinear(lc, 0, -400, 0, 900, '#0b0f2a', 0, .45);
+    lightLinear(lc, 0, -300, 0, 900, '#0b0f2a', 0, .5);
     if (o.light) o.light(lc);
   });
   if (ember > 0) {
-    drawEmberGlow(ctx, emberPos[0], emberPos[1], emberR, t, ember * (1 - c * .45), 7);
-    drawEmberBody(ctx, emberPos[0], emberPos[1], emberR, t, ember, 7);
-    glow(ctx, emberPos[0], emberPos[1], emberR * 1.5, '#FFC768', .3 * ember);
+    drawEmberGlow(ctx, EX, EY, emberR, t, ember * (1 - cc * .35), 7);
+    drawEmberBody(ctx, EX, EY, emberR, t, ember, 7);
+    glow(ctx, EX, EY, emberR * 1.5, '#FFC768', .32 * ember);
   }
-  litDraw(ctx, fingers, lc => {
-    if (ember > 0) lightRadial(lc, emberPos[0], emberPos[1], 300, '#FF7A2E', (.5 + c * .5) * clamp(ember, 0, 1.4));
-    if (ember > 0 && c > .3) lightRadial(lc, emberPos[0], emberPos[1] + 10, 150, '#FFD08A', .6 * c * ember);
-    lightLinear(lc, 0, -500, 0, 400, '#0b0f2a', .15, .35);
+  litDraw(ctx, front, lc => {
+    if (ember > 0) {
+      // die Glut leuchtet von innen durch die Haut (rot-orange an den Kanten zur Kohle)
+      lightRadial(lc, EX, EY, 260, '#FF6A24', (.55 + .35 * cc) * ep);
+      lightRadial(lc, EX, EY + 4, 120, '#FFC070', .55 * ep);
+      lightRadial(lc, EX, EY, 150, '#FF2E10', .35 * heat);
+    }
+    lightLinear(lc, 0, -260, 0, 300, '#0b0f2a', .32, .12);
+    if (o.light) o.light(lc);
   });
+  if (ember > 0) {
+    // Licht in den Fingerspalten, zwischen Daumen und Zeigefinger und am Ballenrand
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const fl = .85 + .15 * fbm(t * 3, 17);
+    const la = clamp(ember, 0, 1.4) * fl;
+    for (let i = 0; i < 3; i++) {
+      const a = F[i], b = F[i + 1];
+      const gx = (a.tipX + b.tipX) / 2, gy = Math.max(a.tipY, b.tipY);
+      const top = gy - lerp(40, 85, cc);
+      const ga = la * (.3 + .5 * cc);
+      const g = ctx.createLinearGradient(0, gy + 10, 0, top);
+      g.addColorStop(0, rgba('#FFE2A0', .8 * ga)); g.addColorStop(.45, rgba('#FF8A30', .4 * ga)); g.addColorStop(1, rgba('#FF5A1A', 0));
+      ctx.strokeStyle = g; ctx.lineCap = 'round';
+      ctx.lineWidth = 4 + 5 * cc;
+      ctx.beginPath(); ctx.moveTo(gx, gy + 8); ctx.lineTo(lerp(gx, (a.x + b.x) / 2, .6), top); ctx.stroke();
+      glow(ctx, gx, gy + 4, 30, '#FFB050', .3 * ga);
+    }
+    // Spitzen-Saum: die Fingerkuppen glühen rot, wo sie die Kohle berühren
+    F.forEach(f => glow(ctx, f.tipX, f.tipY + f.w * .3, f.w * .7, '#FF5A1E', .35 * la));
+    glow(ctx, th.tip[0] + 10, th.tip[1], 50, '#FF6A24', .3 * la);
+    ctx.restore();
+  }
   if (ember > 0 && o.sparks !== false) {
-    sparks(ctx, t, emberPos[0], emberPos[1] - emberR * .5, 16, 61,
-      { rise: 520, spread: 120, size: 5.5, life: 1.8, a: clamp(ember) * (1 - c * .7), wind: o.wind || 0 });
-    if (o.shimmer) heatShimmer(ctx, emberPos[0], emberPos[1] - emberR * 1.2, emberR, t, ember);
+    const sy = Math.min(...F.map(f => f.tipY)) + 10;
+    sparks(ctx, t, EX + 6, sy, 16, 61,
+      { rise: 520, spread: 120, size: 5.5, life: 1.8, a: clamp(ember) * (1 - cc * .6), wind: o.wind || 0 });
+    if (o.shimmer) heatShimmer(ctx, EX, EY - emberR * 1.6, emberR, t, ember);
   }
   ctx.restore();
   return emberPos;
