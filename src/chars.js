@@ -71,16 +71,29 @@ function drawArm(ctx, sx, sy, tx, ty, outward, col, colSh, skin, w = 30, hand = 
     capsule(ctx, 12, 10, 20, -2, 7, skin);
     ctx.restore();
   } else if (hand === 'palm') {
-    // offene Handfläche, Finger in Unterarmrichtung (Bittgebet), Daumen außen
+    // Bittgebet: Handflächen zum eigenen Gesicht/Himmel → von vorne sieht man die Handrücken.
+    // Finger in Unterarmrichtung, Daumen außen, Fingernägel sichtbar.
+    const back = mixHex(skin, '#000000', .07);
     ctx.save();
     ctx.translate(hx, hy);
     ctx.rotate(ang + Math.PI / 2);
-    ellipse(ctx, 0, -6, 16, 18, skin);
-    for (let i = 0; i < 4; i++) capsule(ctx, -10.5 + i * 7, -16, -11.5 + i * 7.6, -36 - (i === 1 || i === 2 ? 4 : 0), 6.6, skin);
-    capsule(ctx, outward * 13, -2, outward * 22, -17, 7, skin);
-    ellipse(ctx, 0, -8, 9, 10, rgba(PAL.skinLt, .35));
-    ctx.strokeStyle = rgba(PAL.skinSh, .55); ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(-9, -12); ctx.quadraticCurveTo(0, -6, 9, -14); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const fx = -10.5 + i * 7, tx = -11 + i * 7.3, ty = -33 - (i === 1 || i === 2 ? 3 : 0) + (i === 3 ? 3 : 0);
+      capsule(ctx, fx, -14, tx, ty, 6.8, back);
+      ellipse(ctx, tx, ty + 2.5, 2.4, 3.2, rgba('#EBCBB6', .85));           // Fingernagel
+      ctx.strokeStyle = rgba(PAL.skinSh, .5); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(fx - 2.4, -19); ctx.lineTo(fx + 2.4, -19); ctx.stroke();   // Knöchelfalte
+    }
+    ellipse(ctx, 0, -5, 15.5, 16.5, back);
+    capsule(ctx, outward * 13, 1, outward * 20, -14, 6.8, back);               // Daumen außen
+    ellipse(ctx, outward * 20, -12, 2.2, 3, rgba('#EBCBB6', .8));
+    // Knöchel + Sehnen auf dem Handrücken
+    ctx.strokeStyle = rgba(PAL.skinSh, .45); ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) { ctx.moveTo(-10.5 + i * 7, -15); ctx.lineTo(-6 + i * 4, 4); }
+    ctx.stroke();
+    ctx.strokeStyle = rgba(PAL.skinSh, .7); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, -5, 16, Math.PI * .15, Math.PI * .85); ctx.stroke();
     ctx.restore();
   } else if (hand === 'cup') {
     ctx.save();
