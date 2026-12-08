@@ -1,35 +1,42 @@
 'use strict';
 // ------------------------------------------------------------
-//  Zeitleiste für Stimme v3 (Adam, Take 1, 176,6 s, ElevenLabs eleven_v4)
-//  Skript: audio/sprechertext_v3.txt – Zeitstempel aus der Transkription (Scribe).
+//  Zeitleiste v4: deutsche Stimme „Bastian – Clear, Deep“ (ElevenLabs eleven_v4, Take 1, 178,2 s)
+//  + echte Rezitation von Scheich Yasser ad-Dosari (Fuṣṣilat 41:30 und al-Ḥadīd 57:12, everyayah.com).
+//  Skript: audio/sprechertext_v5_bastian.txt – Zeitstempel aus der Transkription (Scribe).
+//  Tonspur (render/stimme_v4.sh):  0 – 110,0 Bastian | 110,4 Yasser 41:30 | ab 139,21 Bastian (+28,91 s)
+//                                  | 166,81 Yasser 57:12 | ab 199,05 Bastian (+61,25 s) bis 239,5
 //  Jede Szene: Abschnitt der neuen Zeit + Ankerpunkte [neueZeit, Szenenzeit].
-//  Die Szenen in scenes.js sind in ihrer ursprünglichen Zeit (Take 1 / v1) geschrieben;
+//  Die Szenen in scenes.js sind in ihrer ursprünglichen Zeit (v1) geschrieben;
 //  hier wird jede neue Zeit stückweise linear auf diese Szenenzeit abgebildet.
 //  Fließende Bewegungen (Partikel, Schritte, Atmen) nutzen window.RT = echte Zeit.
 // ------------------------------------------------------------
 const TIMELINE = [
-  { f: scIntro,    m: [[0, 0], [0.13, 0.08], [4.08, 2.0], [9.0, 6.2]] },
-  { f: scHand,     m: [[9.0, 6.2], [9.187, 6.38], [16.267, 12.04], [17.75, 13.35]] },
-  { f: scHill,     m: [[17.75, 13.35], [17.893, 13.57], [20.16, 15.97], [23.52, 18.88], [27.5, 23.04], [28.1, 23.15]] },
-  { f: scCrowd,    m: [[28.1, 23.15], [29.36, 24.48], [30.96, 26.35]] },
-  // Prüfung (ersetzt das Handy-Beispiel): „… alle abschreiben“ / „und du trotzdem ehrlich bleibst“ / „weil du weißt“ / „Allah sieht dich“
-  { f: scExam,     m: [[30.96, 26.35], [33.2, 28.75], [34.88, 30.55], [36.08, 31.85], [37.9, 33.8]] },
-  { f: scFriends,  m: [[37.9, 33.8], [38.0, 34.0], [39.88, 35.92], [42.4, 38.24], [45.0, 40.55]] },
-  { f: scMoney,    m: [[45.0, 40.55], [45.2, 40.78], [47.2, 42.8], [49.84, 45.44], [52.62, 48.2]] },
-  { f: scPrayer,   m: [[52.62, 48.2], [52.72, 48.3], [55.36, 50.8], [57.34, 53.0]] },
-  // Fremder: arabisches Hadith + Übersetzung → Szene läuft danach in Echtzeit weiter (Regen, Menge)
-  { f: scStranger, m: [[57.34, 53.0], [59.92, 55.6], [64.16, 59.0], [69.84, 64.12], [80.5, 74.78]] },
-  { f: scBurn,     m: [[80.5, 66.8], [82.64, 68.9], [84.933, 71.27], [89.06, 75.7]] },
-  { f: scClimb,    m: [[89.06, 75.7], [91.38, 76.72], [92.453, 77.82], [93.733, 79.08], [97.84, 82.96], [104.12, 88.8]] },
-  // Gipfel: Fuṣṣilat 41:30 erst arabisch (Morgenröte steigt langsam), dann deutsch
-  { f: scSummit,   m: [[104.12, 88.8], [106.2, 89.6], [121.05, 92.5], [126.64, 94.96], [128.8, 96.88], [131.28, 99.28], [135.07, 102.7]] },
-  // Licht: „… Licht vor dir herlaufen“ + al-Ḥadīd 57:12 arabisch/deutsch – er geht dem Licht nach
-  { f: scLight,    m: [[135.07, 102.7], [137.68, 105.23], [139.9, 106.96], [145.12, 108.9], [162.27, 111.8]] },
-  { f: scDua,      m: [[162.27, 111.8], [167.92, 117.18], [172.08, 121.68], [177.05, 126.3]] },
-  { f: scOutro,    m: [[177.05, 126.3], [183.75, 133.0]] },
+  // Titel („Die glühende Kohle …“), dann „Anas ibn Mālik … sagte:“ – die Glut flammt beim „sagte:“ auf
+  { f: scIntro,    m: [[0, 0], [3.7, 2.2], [7.65, 3.9], [10.76, 4.9], [11.75, 6.2]] },
+  // Hadith: arabischer Text im Bild, Bastian liest die Übersetzung
+  { f: scHand,     m: [[11.75, 6.2], [11.874, 6.38], [17.3, 13.35]] },
+  { f: scHill,     m: [[17.3, 13.35], [17.44, 13.57], [27.0, 23.15]] },
+  { f: scCrowd,    m: [[27.0, 23.15], [28.56, 24.48], [30.5, 26.35]] },
+  // Prüfung: „… alle abschreiben“ / „und du trotzdem ehrlich bleibst“ / „weil du weißt“ / „Allah sieht dich“
+  { f: scExam,     m: [[30.5, 26.35], [32.907, 28.75], [34.76, 30.55], [35.96, 31.85], [37.7, 33.8]] },
+  { f: scFriends,  m: [[37.7, 33.8], [37.84, 34.0], [39.92, 35.92], [42.293, 38.24], [44.95, 40.55]] },
+  { f: scMoney,    m: [[44.95, 40.55], [45.12, 40.78], [47.2, 42.8], [49.867, 45.44], [52.55, 48.2]] },
+  { f: scPrayer,   m: [[52.55, 48.2], [52.72, 48.3], [55.32, 50.8], [57.38, 53.0]] },
+  // Fremder: Licht (ṭūbā) beim Wort „Glückseligkeit“
+  { f: scStranger, m: [[57.38, 53.0], [60.36, 55.6], [63.977, 59.0], [69.0, 63.4], [71.72, 66.0], [76.2, 70.5]] },
+  // Brennen: geflüsterte Wörter (Echtzeit, siehe BURN_WORDS) – „Doch gerade deshalb“ → Faust, „kostbar“ → Gold
+  { f: scBurn,     m: [[76.2, 66.8], [78.64, 68.9], [88.24, 71.3], [90.8, 72.6], [92.3, 75.7]] },
+  { f: scClimb,    m: [[92.3, 75.7], [94.72, 76.72], [95.84, 77.82], [97.12, 79.08], [101.36, 82.96], [107.6, 88.8]] },
+  // Gipfel: „Allah, der Erhabene, sagt:“ → Yasser ad-Dosari rezitiert 41:30 (Morgenröte steigt) → Übersetzung
+  { f: scSummit,   m: [[107.6, 88.8], [110.4, 89.6], [139.62, 92.5], [144.99, 94.96], [147.07, 96.88], [149.63, 99.28], [156.4, 102.7]] },
+  // Licht: „… Licht vor dir herlaufen. Allah sagt:“ → Rezitation 57:12 → Übersetzung – er geht dem Licht nach
+  { f: scLight,    m: [[156.4, 102.7], [158.83, 105.23], [160.937, 106.96], [165.07, 108.9], [217.0, 111.8]] },
+  { f: scDua,      m: [[217.0, 111.8], [222.9, 117.18], [227.5, 121.68], [231.9, 126.3]] },
+  // Schluss: „Halte fest. Gib nicht auf, mein Bruder. Teile diese Erinnerung … vielleicht stärkt sie heute ein Herz.“
+  { f: scOutro,    m: [[231.9, 126.3], [232.75, 127.0], [233.81, 127.7], [235.81, 128.8], [237.49, 129.2], [242.6, 133.0]] },
 ].map(s => ({ ...s, a: s.m[0][0], b: s.m[s.m.length - 1][0] }));
 
-const DURATION2 = 183.75;
+const DURATION2 = 242.6;
 
 // neue Zeit → Szenenzeit (stückweise linear, an den Rändern linear fortgesetzt)
 function sceneTime(sc, t) {

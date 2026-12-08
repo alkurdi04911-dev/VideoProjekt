@@ -8,17 +8,25 @@ import wave
 import numpy as np
 
 SR = 44100
-# Zeitpunkte unten sind in der ursprünglichen Szenenzeit (Take 1) notiert und werden
-# über diese Ankerpunkte auf die Zeitleiste der Stimme v3 (Adam, Take 1) abgebildet (wie src/timeline.js).
-ANCHORS = [(0, 0), (0.08, 0.13), (2.0, 4.08), (6.2, 9.0), (6.38, 9.187), (12.04, 16.267), (13.35, 17.75),
-           (13.57, 17.893), (15.97, 20.16), (18.88, 23.52), (23.04, 27.5), (23.15, 28.1), (24.48, 29.36),
-           (26.35, 30.96), (28.75, 33.2), (30.55, 34.88), (31.85, 36.08), (33.8, 37.9), (34.0, 38.0),
-           (35.92, 39.88), (38.24, 42.4), (40.55, 45.0), (40.78, 45.2), (42.8, 47.2), (45.44, 49.84),
-           (48.2, 52.62), (48.3, 52.72), (50.8, 55.36), (53.0, 57.34), (55.6, 59.92), (59.0, 64.16),
-           (64.12, 69.84), (66.8, 80.5), (68.9, 82.64), (71.27, 84.933), (75.7, 89.06), (76.72, 91.38),
-           (77.82, 92.453), (79.08, 93.733), (82.96, 97.84), (88.8, 104.12), (89.6, 106.2), (92.5, 121.05),
-           (94.96, 126.64), (96.88, 128.8), (99.28, 131.28), (102.7, 135.07), (105.23, 137.68), (106.96, 139.9),
-           (108.9, 145.12), (111.8, 162.27), (117.18, 167.92), (121.68, 172.08), (126.3, 177.05), (133.0, 183.75)]
+# Zeitpunkte unten sind in der ursprünglichen Szenenzeit notiert und werden über die
+# Ankerpunkte aus src/timeline.js (v4: Bastian + Yasser ad-Dosari) auf die neue Zeit abgebildet.
+def _anchors_from_timeline():
+    import json, os, re
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'timeline.js'), encoding='utf-8').read()
+    ms = [json.loads(m) for m in re.findall(r"m: (\[\[.*?\]\]) \}", src)]
+    out = []
+    for i, m in enumerate(ms):
+        nxt = ms[i + 1][0][1] if i + 1 < len(ms) else None
+        for nt, st in m:
+            if out and st <= out[-1][0]:
+                continue
+            if nxt is not None and st > nxt:      # Szene läuft über den Start der nächsten Szene hinaus
+                continue
+            out.append((st, nt))
+    return out
+
+
+ANCHORS = _anchors_from_timeline()
 _AO, _AN = map(np.array, zip(*ANCHORS))
 
 
@@ -140,7 +148,7 @@ for i, c in enumerate(cuts):
     n2 = shaped_noise(band(250, 3000, 1), n=ln, seed=200 + i)
     add_at(mix, c - .75, np.stack([n1 * bell, n2 * bell], 1), .09)
 
-# --- Prüfung (neue Zeit 31 – 37.9): Uhr tickt, Stift kratzt ----------------------------
+# --- Prüfung (neue Zeit 30,5 – 37,7): Uhr tickt, Stift kratzt ----------------------------
 def add_new(buf, start, sig, gain=1.0):
     i = int(start * SR)
     j = min(len(buf), i + len(sig))
@@ -161,14 +169,14 @@ for a0, a1 in ((31.2, 33.2), (34.7, 37.6)):
     am = (0.5 + 0.5 * np.sin(2 * np.pi * 1.45 * tt * 2)) ** 3 * np.clip(tt / .2, 0, 1) * np.clip((len(tt) / SR - tt) / .2, 0, 1)
     add_new(mix, a0, (scratch * am).astype(np.float32), .05)
 
-# --- Herzschlag beim Brennen (66.8 – 71.3) -----------------------------------------
-for k in range(6):
-    st = 66.9 + k * .82
+# --- Herzschlag beim Brennen, in neuer Zeit: „Ja … es brennt“ und die geflüsterten Wörter (76,5 – 87,5) ---
+for k in range(12):
+    st = 76.5 + k * .95
     for d, a in ((0, 1), (.2, .7)):
         ln = int(.25 * SR)
         tt = np.arange(ln) / SR
         hb = (np.sin(2 * np.pi * 52 * tt) * np.exp(-tt * 18)).astype(np.float32)
-        add_at(mix, st + d, hb, .3 * a)
+        add_new(mix, st + d, hb, .3 * a)
 # Hand schließt sich (71.3) – warmes Aufatmen
 ln = int(2.0 * SR)
 tt = np.arange(ln) / SR

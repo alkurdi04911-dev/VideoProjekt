@@ -875,24 +875,27 @@ function scStranger(ctx, t) {
 // ============================================================
 // 10  „Ja … es brennt“ – Wind der Fitan gegen die Hand    66.8 – 75.7
 // ============================================================
+// Bastian flüstert die Wörter – Einsatzzeiten in Echtzeit (window.RT), siehe src/timeline.js
+const BURN_WORDS = [['Zweifel', 81.2], ['Spott', 82.32], ['Begierde', 83.333], ['Einsamkeit', 84.453], ['Gruppenzwang', 85.68], ['Ablenkung', 86.907]];
 function scBurn(ctx, t) {
+  const rt = window.RT ?? t;
+  const ft = rt - 76.2 + 66.8;          // gleichmäßig fließende Zeit für Wind und Glut
   const close = prog(t, 71.3, 72.7, E.inOut);
   const gold = prog(t, 71.6, 73.6);
   fillSky(ctx, [[0, '#08051A'], [.55, mixHex('#2A0B1A', '#2A1A10', gold)], [1, mixHex('#3A0E10', '#3A2410', gold)]]);
   // Wind-Schlieren mit Wörtern
-  const words = ['Zweifel', 'Spott', 'Begierde', 'Einsamkeit', 'Gruppenzwang', 'Ablenkung', 'Zweifel', 'Spott'];
   ctx.save();
   for (let i = 0; i < 26; i++) {
-    const ph = ((t - 66.8) * (.32 + rnd(i, 2) * .25) + rnd(i, 3)) % 1;
+    const ph = ((ft - 66.8) * (.32 + rnd(i, 2) * .25) + rnd(i, 3)) % 1;
     const y = 760 + rnd(i, 4) * 1000;
     const x = lerp(-300, 1400, ph);
     ctx.strokeStyle = `rgba(120,140,200,${.18 * (1 - gold) * Math.sin(ph * Math.PI)})`;
     ctx.lineWidth = 3 + rnd(i, 5) * 5;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x - 120, y - 20, x - 220, y + 20, x - 360, y); ctx.stroke();
   }
-  words.forEach((w, i) => {
-    const st = 67.0 + i * .55;
-    const ph = clamp((t - st) / 2.6);
+  BURN_WORDS.forEach(([w, wt], i) => {
+    const st = wt - .35;
+    const ph = clamp((rt - st) / 3.0);
     if (ph <= 0 || ph >= 1) return;
     const dis = prog(t, 71.4, 72.6);
     const y = 820 + (i * 131) % 820;
@@ -905,12 +908,12 @@ function scBurn(ctx, t) {
     if (dis > 0) for (let j = 0; j < 10; j++) circle(ctx, x + (rnd(j, i) - .5) * 160 + dis * 80, y - dis * 140 * rnd(j, i + 9), 3, rgba('#FFD27A', .6 * (1 - dis)));
   });
   ctx.restore();
-  const z = lerp(1.1, 1.18, prog(t, 66.8, 75.7, E.sine));
+  const z = lerp(1.1, 1.18, prog(rt, 76.2, 92.3, E.sine));
   ctx.save();
   zoomAt(ctx, 540, 1300, z);
-  const tremble = lerp(.6, 1.1, prog(t, 67, 70.5)) * (1 - close);
+  const tremble = lerp(.6, 1.1, prog(rt, 77, 87)) * (1 - close);
   drawHand(ctx, 540, 1330, 1.05, {
-    t, ember: 1.25 + .2 * Math.sin(t * 4) + gold * .2, heat: lerp(.7, 1.2, prog(t, 66.8, 70)) * (1 - gold * .6),
+    t: rt, ember: 1.25 + .2 * Math.sin(rt * 4) + gold * .2, heat: lerp(.7, 1.2, prog(rt, 76.2, 86)) * (1 - gold * .6),
     tremble, close: lerp(.32, 1, close), shimmer: true, wind: 120 * (1 - gold),
     light: lc => { if (gold > 0) lightRadial(lc, 0, 0, 600, '#FFD27A', .25 * gold); },
   });
@@ -920,7 +923,7 @@ function scBurn(ctx, t) {
     const ex = 540, ey = 1300 + (1330 + 4 * 1.05 - 1300) * z;
     rays(ctx, ex, ey, 13, 1100, 2.6, -Math.PI / 2, '#FFD38A', .14 * close);
     glow(ctx, ex, ey, 520, '#FFC46A', .35 * gold);
-    sparks(ctx, t, ex, ey - 60, 24, 333, { rise: 700, spread: 360, size: 5, life: 2.4, a: gold, col: '#FFD27A' });
+    sparks(ctx, rt, ex, ey - 60, 24, 333, { rise: 700, spread: 360, size: 5, life: 2.4, a: gold, col: '#FFD27A' });
   }
 }
 
@@ -1081,7 +1084,8 @@ function scSummit(ctx, t) {
 function scLight(ctx, t) {
   const rt = window.RT ?? t;
   const lift = prog(t, 107.0, 108.6, E.inOut);
-  const walkK = prog(t, 106.6, 111.9, E.lin);
+  // langsamer, ruhiger Gang über Rezitation und Übersetzung (Echtzeit, damit die Füße nicht rutschen)
+  const walkK = prog(rt, 160.5, 216.8, E.lin);
   fillSky(ctx, [[0, '#14204A'], [.38, '#3E4A86'], [.55, '#E08A6A'], [.62, '#F8C884'], [.66, '#FFE3A8'], [1, '#6A5A5A']]);
   const HZ = 1190;
   glow(ctx, 600, HZ - 30, 1000, '#FFC27A', .4);
@@ -1105,9 +1109,9 @@ function scLight(ctx, t) {
   // Der Bruder geht auf die Sonne zu
   const by = lerp(1760, 1530, walkK), bs = lerp(1.0, .6, walkK);
   const bx = lerp(610, 640, walkK);
-  const walking = t > 106.6;
+  const walking = rt > 160.5;
   drawBro(ctx, bx, by, bs, {
-    t: rt, back: true, walk: walking ? rt * 5.2 : null, ember: 1.3 * (1 - lift), breath: true,
+    t: rt, back: true, walk: walking ? rt * 2.4 : null, ember: 1.3 * (1 - lift), breath: true,
     armL: { a: 'down', b: [-40, 40], t: window01(t, 105.0, 108.4, .6) }, coolCol: '#2a2050', coolA: .15,
     light: lc => lightLinear(lc, 0, -500, 0, 0, '#FFD08A', .4, 0),
   });
