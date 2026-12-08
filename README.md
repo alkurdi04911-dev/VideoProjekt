@@ -17,7 +17,7 @@ Schriften: Amiri und EB Garamond (SIL Open Font License).
 
 | Zeit | Szene |
 |---|---|
-| 0:00 | Eine Hand hält die glühende Kohle von Anfang an, hebt sie ins Bild und greift beim „… sagte:“ fester zu |
+| 0:00 | Eine Hand umschließt die glühende Kohle von Anfang an (Finger von oben über der Glut, Daumen seitlich, Licht durch die Fingerspalten), hebt sie ins Bild und greift beim „… sagte:“ fester zu |
 | 0:09 | Nahaufnahme der Hand, Hadith auf Arabisch |
 | 0:18 | Der Bruder auf einem Hügel über der Neon-Stadt, Hadith auf Deutsch |
 | 0:28 | „Diese Zeit … ist unsere Zeit.“ – Menschen, die nur auf ihr Handy schauen |
@@ -26,7 +26,7 @@ Schriften: Amiri und EB Garamond (SIL Open Font License).
 | 0:45 | Verbotenes Geld regnet, er hält sein erlaubtes Brot – die Münzen werden zu Asche |
 | 0:53 | Gebet mitten im Büro, Kollegen starren |
 | 0:57 | Regenstraße: alle gehen in eine Richtung, er in die andere (Ṣaḥīḥ Muslim 145, arabisch + deutsch) |
-| 1:20 | Die Glut brennt, Wörter wehen gegen ihn – die Hand schließt sich fest |
+| 1:20 | Die Glut brennt, Wörter wehen gegen ihn – die Hand schließt sich zur Faust, das Licht dringt durch die Finger |
 | 1:29 | „Mein Bruder … sei standhaft. Gib nicht auf!“ – Aufstieg, Fallen, Aufstehen |
 | 1:44 | Morgendämmerung auf dem Gipfel (Sure Fuṣṣilat 41:30, arabisch + deutsch) |
 | 2:15 | Die Glut wird zu Licht, das vor ihm herläuft (Sure al-Ḥadīd 57:12, arabisch + deutsch) |
