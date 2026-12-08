@@ -148,7 +148,7 @@ for i, c in enumerate(cuts):
     n2 = shaped_noise(band(250, 3000, 1), n=ln, seed=200 + i)
     add_at(mix, c - .75, np.stack([n1 * bell, n2 * bell], 1), .09)
 
-# --- Prüfung (neue Zeit 30,5 – 37,7): Uhr tickt, Stift kratzt ----------------------------
+# --- Prüfung (neue Zeit 30,25 – 37,6): Uhr tickt, Stift kratzt ----------------------------
 def add_new(buf, start, sig, gain=1.0):
     i = int(start * SR)
     j = min(len(buf), i + len(sig))

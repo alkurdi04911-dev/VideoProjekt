@@ -4,3 +4,4 @@ node_modules/
 __pycache__/
 remotion/
 audio/quran/*.mp3
+audio/bastian_*.mp3

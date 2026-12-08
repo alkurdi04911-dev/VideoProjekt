@@ -1194,22 +1194,22 @@ function scOutro(ctx, t) {
   ctx.textAlign = 'center';
   ctx.fillStyle = COL_TEXT;
   ctx.shadowColor = 'rgba(255,150,60,.35)'; ctx.shadowBlur = 30;
-  ctx.globalAlpha = prog(t, 127.0, 128.0);
+  ctx.globalAlpha = prog(t, 127.0, 127.35);   // „Halte fest.“ (gesprochen 232,74)
   ctx.font = `500 110px ${FONT_DE}`;
   ctx.fillText('Halte fest.', 540, 1180);
-  ctx.globalAlpha = prog(t, 127.7, 128.7);
+  ctx.globalAlpha = prog(t, 127.7, 127.9);    // „Gib nicht auf …“ (233,81)
   ctx.font = `italic 400 64px ${FONT_DE}`;
   ctx.fillStyle = COL_GOLD;
   ctx.fillText('Gib nicht auf, mein Bruder.', 540, 1280);
   ctx.shadowBlur = 0;
-  ctx.globalAlpha = prog(t, 128.8, 129.8) * .8;
+  ctx.globalAlpha = prog(t, 128.8, 128.9) * .8;   // „Teile diese Erinnerung“ (235,81)
   ctx.font = `600 24px ${FONT_UI}`;
   ctx.letterSpacing = '6px';
   ctx.fillStyle = COL_LABEL;
   ctx.fillText('TEILE DIESE ERINNERUNG', 543, 1480);
   ctx.letterSpacing = '0px';
   ctx.font = `italic 400 40px ${FONT_DE}`;
-  ctx.globalAlpha = prog(t, 129.2, 130.2) * .75;
+  ctx.globalAlpha = prog(t, 129.2, 129.4) * .75;  // „vielleicht stärkt …“ (237,49)
   ctx.fillText('Vielleicht stärkt sie heute ein Herz.', 540, 1540);
   ctx.restore();
 }

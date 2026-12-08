@@ -17,6 +17,10 @@ Schriften: Amiri und EB Garamond (SIL Open Font License).
 - Qurʾān-Verse: echte Rezitation von Scheich **Yasser ad-Dosari** (everyayah.com, `Yasser_Ad-Dussary_128kbps`,
   Dateien `041030.mp3` und `057012.mp3`, abgelegt in `audio/quran/`, nicht im Repository).
 - Die arabischen Ahādīth werden nicht gesprochen; sie stehen als Text über der deutschen Übersetzung.
+- Jeder arabische Hadith-Text steht nur zusammen mit seiner deutschen Übersetzung im Bild, und zwar genau so lange,
+  wie Bastian die Übersetzung und die Quellenangabe spricht. Arabischer Text ohne Deutsch erscheint nur bei den
+  Qurʾān-Versen, während Yasser ad-Dosari sie hörbar rezitiert (Wort für Wort eingeblendet).
+- Szenenwechsel liegen in den Sprechpausen: die Überblendung ist fertig, bevor der nächste Satz beginnt.
 
 ## Szenen (Version 4)
 
@@ -65,7 +69,7 @@ blender/     Versuch einer 3D-Fassung (Blender, Eevee) – nicht weiterverfolgt
 ```bash
 node render/render.cjs build/video_v4_noaudio.mp4 3        # Video (3 parallele Prozesse)
 python3 audio/ambient.py build/ambient_v4.wav              # Geräuschkulisse
-render/stimme_v4.sh bastian_take1.mp3 build/stimme_v4.wav  # Sprecherspur (Bastian + Yasser ad-Dosari)
+render/stimme_v4.sh audio/bastian_take1.mp3 build/stimme_v4.wav  # Sprecherspur (Bastian + Yasser ad-Dosari)
 render/mux.sh build/video_v4_noaudio.mp4 build/ambient_v4.wav build/die_gluehende_kohle_v4.mp4 build/stimme_v4.wav
 ```
 

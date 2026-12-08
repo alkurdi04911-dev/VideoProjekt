@@ -48,39 +48,39 @@ const AR = {
 const S_TIR = 'JĀMIʿ AT-TIRMIḎĪ 2260', S_MUS = 'ṢAḤĪḤ MUSLIM 145', S_FUS = 'SURE FUṢṢILAT 41:30', S_HAD = 'SURE AL-ḤADĪD 57:12';
 const CAPTIONS = [
   { a: .05, b: 4.45, big: true, ph: [[.08, 1.36, 'Die *glühende* *Kohle* …'], [1.893, 3.68, 'eine Erinnerung für das Herz.']] },
-  { a: 4.5, b: 11.7, ph: [[4.76, 7.6, 'Anas ibn Mālik (raḍiyallāhu ʿanhu) berichtete,'], [7.653, 11.2, 'dass der Gesandte Allahs ﷺ sagte:']] },
-  { a: 11.75, b: 27.0, ar: AR.hadith, arSize: 54, arStatic: true, src: S_TIR,
+  { a: 4.5, b: 11.58, ph: [[4.76, 7.6, 'Anas ibn Mālik (raḍiyallāhu ʿanhu) berichtete,'], [7.653, 11.2, 'dass der Gesandte Allahs ﷺ sagte:']] },
+  { a: 11.6, b: 26.68, ar: AR.hadith, arSize: 54, arStatic: true, src: S_TIR,
     ph: [[11.874, 14.24, '„Es wird eine Zeit auf die Menschen zukommen,'], [14.28, 17.36, 'in der derjenige, der an seiner Religion festhält,'],
       [17.44, 21.36, 'so sein wird wie jemand, der eine *glühende* *Kohle* in der Hand hält.“']] },
-  { a: 27.02, b: 30.45, big: true, ph: [[27.216, 27.84, 'Diese Zeit …'], [28.56, 30.04, 'ist *unsere* *Zeit.*']] },
-  { a: 30.5, b: 37.7, ph: [[30.56, 32.4, 'Wenn in der Prüfung alle abschreiben …'], [32.907, 34.72, 'und du trotzdem *ehrlich* bleibst,'], [34.76, 37.4, 'weil du weißt: *Allah* *sieht* *dich.*']] },
-  { a: 37.75, b: 44.95, ph: [[37.84, 39.6, 'Wenn deine Freunde lachen und sagen:'], [39.92, 42.0, '„Komm schon, nur dieses eine Mal“ …'], [42.293, 44.64, 'und du trotzdem *Nein* sagst.']] },
-  { a: 45.0, b: 52.55, ph: [[45.12, 47.04, 'Wenn das verbotene Geld schnell kommt'], [47.2, 49.36, 'und das erlaubte Brot schwer verdient ist …'], [49.867, 52.28, 'und du trotzdem das *Ḥalāl* wählst.']] },
-  { a: 52.6, b: 57.36, ph: [[52.72, 55.28, 'Wenn du mitten im Alltag dein Gebet verrichtest,'], [55.32, 57.36, 'während alle dich anstarren.']] },
-  { a: 57.4, b: 63.75, ph: [[57.4, 60.32, 'Dann fühlst du dich manchmal wie ein *Fremder.*'], [60.36, 63.64, 'Doch der Prophet ﷺ sagte:']] },
+  { a: 26.72, b: 30.23, big: true, ph: [[27.216, 27.84, 'Diese Zeit …'], [28.56, 30.04, 'ist *unsere* *Zeit.*']] },
+  { a: 30.27, b: 37.58, ph: [[30.56, 32.4, 'Wenn in der Prüfung alle abschreiben …'], [32.907, 34.72, 'und du trotzdem *ehrlich* bleibst,'], [34.76, 37.4, 'weil du weißt: *Allah* *sieht* *dich.*']] },
+  { a: 37.62, b: 44.83, ph: [[37.84, 39.6, 'Wenn deine Freunde lachen und sagen:'], [39.92, 42.0, '„Komm schon, nur dieses eine Mal“ …'], [42.293, 44.64, 'und du trotzdem *Nein* sagst.']] },
+  { a: 44.87, b: 52.38, ph: [[45.12, 47.04, 'Wenn das verbotene Geld schnell kommt'], [47.2, 49.36, 'und das erlaubte Brot schwer verdient ist …'], [49.867, 52.28, 'und du trotzdem das *Ḥalāl* wählst.']] },
+  { a: 52.42, b: 57.08, ph: [[52.72, 55.28, 'Wenn du mitten im Alltag dein Gebet verrichtest,'], [55.32, 56.76, 'während alle dich anstarren.']] },
+  { a: 57.12, b: 63.75, ph: [[57.4, 60.32, 'Dann fühlst du dich manchmal wie ein *Fremder.*'], [60.36, 63.64, 'Doch der Prophet ﷺ sagte:']] },
   { a: 63.8, b: 76.2, ar: AR.ghuraba, arSize: 52, arStatic: true, src: S_MUS,
     ph: [[63.977, 68.8, '„Der Islam begann fremd und wird wieder fremd werden, so wie er begann.'], [69.0, 71.72, 'Also *Glückseligkeit* für die Fremden.“']] },
   { a: 76.3, b: 80.95, ph: [[76.827, 78.16, 'Ja … es brennt.'], [78.64, 80.8, 'Die Kohle festzuhalten tut weh.']] },
-  { a: 88.1, b: 92.3, ph: [[88.24, 92.16, 'Doch gerade deshalb ist dein Festhalten so *kostbar* bei Allah.']] },
-  { a: 92.35, b: 97.0, big: true, ph: [[92.48, 94.08, 'Yā akhī … mein Bruder …'], [94.72, 95.6, 'sei *standhaft.*'], [95.84, 96.72, '*Gib* *nicht* *auf!*']] },
+  { a: 88.1, b: 92.12, ph: [[88.24, 92.16, 'Doch gerade deshalb ist dein Festhalten so *kostbar* bei Allah.']] },
+  { a: 92.16, b: 97.0, big: true, ph: [[92.48, 94.08, 'Yā akhī … mein Bruder …'], [94.72, 95.6, 'sei *standhaft.*'], [95.84, 96.72, '*Gib* *nicht* *auf!*']] },
   { a: 97.05, b: 101.3, ph: [[97.12, 99.28, 'Und wenn du fällst, dann steh wieder auf'], [99.36, 100.8, 'und kehre zu *Allah* zurück.']] },
-  { a: 101.32, b: 107.6, ph: [[101.36, 104.4, 'Jedes Nein zur Sünde, jede Träne in der Nacht …'], [104.88, 106.88, 'nichts davon geht bei Allah verloren.']] },
+  { a: 101.32, b: 107.43, ph: [[101.36, 104.4, 'Jedes Nein zur Sünde, jede Träne in der Nacht …'], [104.88, 106.88, 'nichts davon geht bei Allah verloren.']] },
   // Fuṣṣilat 41:30 – Rezitation Yasser ad-Dosari
-  { a: 107.65, b: 139.4, deFirst: true, ar: AR.fussilat, arSize: 52, src: S_FUS, ph: [[107.952, 109.68, 'Allah, der Erhabene, sagt:']] },
+  { a: 107.47, b: 139.4, deFirst: true, ar: AR.fussilat, arSize: 52, src: S_FUS, ph: [[107.952, 109.68, 'Allah, der Erhabene, sagt:']] },
   { a: 139.4, b: 147.0, ar: AR.fussilat1, arSize: 40, arStatic: true, src: S_FUS,
     ph: [[139.619, 144.91, '„Diejenigen, die sagen: ‚Unser Herr ist Allah‘, und dann *standhaft* bleiben,'], [144.99, 146.99, 'auf sie kommen die Engel herab:']] },
-  { a: 147.0, b: 156.4, ar: AR.fussilat2, arSize: 40, arStatic: true, src: S_FUS,
+  { a: 147.0, b: 155.93, ar: AR.fussilat2, arSize: 40, arStatic: true, src: S_FUS,
     ph: [[147.07, 149.55, 'Fürchtet euch nicht und seid nicht traurig,'], [149.63, 152.67, 'und freut euch über das *Paradies,* das euch versprochen wurde.“']] },
-  { a: 156.45, b: 160.88, ph: [[156.537, 158.63, 'Also halte die Glut fest, mein Bruder.'], [158.83, 160.43, 'Heute brennt sie in deiner Hand …']] },
+  { a: 155.97, b: 160.88, ph: [[156.537, 158.63, 'Also halte die Glut fest, mein Bruder.'], [158.83, 160.43, 'Heute brennt sie in deiner Hand …']] },
   { a: 160.9, b: 166.6, ph: [[160.937, 164.79, 'doch in schāʾ Allāh wird am Tag der Auferstehung *Licht* vor dir herlaufen.'], [165.07, 165.95, 'Allah sagt:']] },
   // al-Ḥadīd 57:12 – Rezitation Yasser ad-Dosari
   { a: 166.6, b: 199.1, ar: AR.hadid, arSize: 50, src: S_HAD },
   { a: 199.1, b: 205.9, ar: AR.hadid1, arSize: 40, arStatic: true, src: S_HAD,
     ph: [[199.29, 202.69, '„An dem Tag, an dem du die gläubigen Männer und Frauen siehst,'], [202.73, 205.49, 'wie ihr *Licht* ihnen vorauseilt und zu ihrer Rechten:']] },
-  { a: 205.9, b: 217.0, ar: AR.hadid2, arSize: 40, arStatic: true, src: S_HAD,
+  { a: 205.9, b: 216.68, ar: AR.hadid2, arSize: 40, arStatic: true, src: S_HAD,
     ph: [[205.97, 211.49, 'Eure frohe Botschaft heute sind Gärten, durch die Flüsse fließen, ewig darin zu bleiben.'], [211.65, 213.77, 'Das ist der gewaltige *Erfolg.*“']] },
-  { a: 217.05, b: 222.85, ph: [[217.223, 222.05, 'Und bitte Allah, so wie es der Prophet ﷺ oft tat:']] },
-  { a: 222.9, b: 231.9, ar: AR.dua, arSize: 66, arStatic: true, src: 'JĀMIʿ AT-TIRMIḎĪ 2140',
+  { a: 216.72, b: 222.85, ph: [[217.223, 222.05, 'Und bitte Allah, so wie es der Prophet ﷺ oft tat:']] },
+  { a: 222.9, b: 232.25, ar: AR.dua, arSize: 66, arStatic: true, src: 'JĀMIʿ AT-TIRMIḎĪ 2140',
     ph: [[222.964, 227.513, '„O Umwender der Herzen, festige mein Herz auf Deiner Religion.“']] },
 ];
 
@@ -226,7 +226,7 @@ function drawCaptions(ctx, t) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, 820);
 
-  drawHeader(ctx, t, window01(t, 4.2, 231.9, .6));
+  drawHeader(ctx, t, window01(t, 4.2, 232.25, .6));
   for (const cap of CAPTIONS) {
     if (t < cap.a - .05 || t > cap.b + .05) continue;
     const alpha = window01(t, cap.a, cap.b, .32);
