@@ -1,5 +1,5 @@
 // Rendert die Animation Bild für Bild (Playwright/Chromium) und kodiert mit ffmpeg.
-// node render/render.cjs <out.mp4> [workers=3] [scale=1] [t0] [t1]
+// node render/render.cjs <out.mp4> [workers=3] [scale=1] [t0] [t1]   (Umgebungsvariable HTML wählt die Seite)
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const path = require('path');
@@ -8,7 +8,8 @@ const fs = require('fs');
 const out = path.resolve(process.argv[2] || 'build/video_noaudio.mp4');
 const workers = Number(process.argv[3] || 3);
 const scale = Number(process.argv[4] || 1);
-const html = 'file://' + path.resolve(__dirname, '../src/index.html');
+// Andere Seite rendern: HTML=vier_merkmale/web/index.html node render/render.cjs …
+const html = 'file://' + path.resolve(process.env.HTML || path.resolve(__dirname, '../src/index.html'));
 const tmpDir = path.join(path.dirname(out), 'chunks');
 fs.mkdirSync(tmpDir, { recursive: true });
 

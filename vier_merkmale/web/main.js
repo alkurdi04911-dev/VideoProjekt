@@ -1,0 +1,64 @@
+'use strict';
+// ------------------------------------------------------------
+//  Komposition: Szenen + Überblendungen + Texte + Film-Look
+//  Alle Szenen zeichnen mit der echten Zeit t (Sekunden in build/vm_stimme.wav).
+// ------------------------------------------------------------
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const BUF = document.createElement('canvas');
+BUF.width = W; BUF.height = H;
+const bctx = BUF.getContext('2d');
+const TR = .6;
+
+function drawScene(c, sc, t) {
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
+  c.filter = 'none';
+  sc.f(c, t, sc);
+  c.restore();
+}
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  const S = TIMELINE;
+  window.RT = t;
+  let i = S.findIndex(s => t < s.b);
+  if (i < 0) i = S.length - 1;
+  if (i > 0 && t < S[i].a + TR / 2) i -= 1;
+  drawScene(ctx, S[i], t);
+  const nxt = S[i + 1];
+  if (nxt && t > S[i].b - TR / 2) {
+    const k = smooth(invlerp(S[i].b - TR / 2, S[i].b + TR / 2, t));
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    bctx.clearRect(0, 0, W, H);
+    drawScene(bctx, nxt, t);
+    ctx.save();
+    ctx.globalAlpha = k;
+    zoomAt(ctx, W / 2, H / 2, lerp(1.03, 1, k));
+    ctx.drawImage(BUF, 0, 0);
+    ctx.restore();
+  }
+  drawCaptions(ctx, t);
+  filmLook(ctx, Math.round(t * FPS));
+  drawWatermark(ctx);
+  const fade = Math.max(1 - invlerp(0, .8, t), invlerp(VM_DURATION - 1.6, VM_DURATION - .05, t));
+  if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+async function loadFonts() {
+  const specs = [
+    ['700 70px Amiri', 'أَرْبَعٌ مَنْ كُنَّ فِيهِ ﷺ'], ['400 40px Amiri', 'ﷺ abc'],
+    ['500 56px "EB Garamond"', 'Vier Merkmale ā ʿ Ḏ ḥ'], ['600 42px "EB Garamond"', 'Bin schon unterwegs'],
+    ['italic 400 30px "EB Garamond"', 'Erinnerung'], ['600 22px Inter', 'ṢAḤĪḤ MUSLIM'], ['700 54px Inter', 'SAMSTAG'],
+  ];
+  for (const [f, txt] of specs) { try { await document.fonts.load(f, txt); } catch (e) { console.log('font', f, e); } }
+  await document.fonts.ready;
+}
+window.render = render;
+window.loadFonts = loadFonts;
+window.DURATION = VM_DURATION;
+window.FPS = FPS;
