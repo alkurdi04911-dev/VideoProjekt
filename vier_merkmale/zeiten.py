@@ -448,7 +448,7 @@ def ton(ordner, stimme='Algenib'):
         ayat.append([[wt, round(start + z, 3)] for wt, z in zip(worte, zeiten)])
         start += d_rez[v] + ZW_REZ
     K['rez_a'], K['rez_b'] = round(rez, 3), round(rez + d_rez[0] + ZW_REZ + d_rez[1], 3)
-    schreibe_js(K, blocks, ayat, len(spur) / SR + 3.5, f'Takes {stimme} (Gemini-TTS) + Yasser ad-Dosari, build/vm_stimme.wav')
+    schreibe_js(K, blocks, ayat, len(spur) / SR + 5.0, f'Takes {stimme} (Gemini-TTS) + Yasser ad-Dosari, build/vm_stimme.wav')
     print('Sprecherspur:', BUILD / 'vm_stimme.wav', f'{len(spur) / SR:.2f} s')
 
 

@@ -10,7 +10,8 @@ Hochformat-Animation (1080 × 1920, 30 fps) zum Hadith Ṣaḥīḥ Muslim 58:
 mit Gold, und der Spiegel wird wieder blank (Jāmiʿ at-Tirmiḏī 3334).
 Skript: `skript_v1.md`, Sprechertext: `sprechertext_v1.txt`.
 
-- Im Video sind nur Männer zu sehen. Wasserzeichen: **Riya Rast**.
+- Im Video sind nur Männer zu sehen. Wasserzeichen: **Riya Rast**; im Abspann erscheint das Logo groß
+  (die Wege zeichnen sich, das Licht geht auf, dann der Schriftzug) und bleibt bis zum letzten Bild.
 - Die Geräuschkulisse kommt **ohne Musikinstrumente** aus: Raumklang, Stadt, Wind, Fahne, Schritte, Glasrisse,
   Handy, Tastatur, Uhr, Tür und Vögel, alles synthetisch mit numpy erzeugt.
 - Hadith-Nummern und Versangaben werden nicht gesprochen, sie stehen nur als Quelle im Bild.
@@ -32,7 +33,9 @@ zeiten.py      Sprechertext mit Zeitmarken ([#block], {marke}, |, ||, *gold*) �
 ambient.py     Geräuschfläche + Effekte, Zeitpunkte aus web/zeiten.js und web/timeline.js
 mische.py      Stimme + Fläche (unter der Stimme abgesenkt) + Effekte → -16 LUFS, unter das Video
 web/           index.html, scenes.js (Szenen), timeline.js (Schnitte in den Sprechpausen),
-               captions.js (Untertitel, Arabisch, Quellen, Wasserzeichen), main.js, zeiten.js (erzeugt)
+               captions.js (Untertitel, Arabisch, Quellen, Wasserzeichen), main.js (Abspann mit Logo),
+               logo.js (Logo „Riya Rast“), logo.html, zeiten.js (erzeugt)
+logo_export.cjs  Logo als PNG: durchsichtig (2400 × 820) und quadratisch auf Dunkel (1080 × 1080)
 ```
 
 Gezeichnet wird mit der Engine aus `../src` (engine.js, chars.js).

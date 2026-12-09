@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Riya Rast – Logo</title>
+<link rel="stylesheet" href="../../src/fonts/local-fonts.css">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="10" height="10"></canvas>
+<script src="../../src/engine.js"></script>
+<script src="logo.js"></script>
+<script>
+// zeichne(breite, hoehe, hintergrund): Logo mittig; hintergrund false = durchsichtig
+async function zeichne(bw, bh, hintergrund) {
+  await document.fonts.load(`600 30px ${LOGO_FONT}`, 'Riya Rast');
+  await document.fonts.ready;
+  const cv = document.getElementById('c');
+  cv.width = bw; cv.height = bh;
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, bw, bh);
+  if (hintergrund) {
+    const g = c.createLinearGradient(0, 0, 0, bh);
+    g.addColorStop(0, '#0B0D1E'); g.addColorStop(1, '#05060D');
+    c.fillStyle = g; c.fillRect(0, 0, bw, bh);
+    glow(c, bw / 2, bh / 2, bw * .55, '#FFB45A', .12);
+  }
+  const w = logoBreite(c);
+  const s = bw * (hintergrund ? .68 : .9) / w;
+  // senkrecht mittig: Logo reicht von y-43 (Leuchten) bis y+12 (Wegende) bei s = 1
+  drawLogo(c, bw / 2 - w * s / 2, bh / 2 + 15.5 * s, s, 1, { schatten: !!hintergrund, schattenS: s });
+  return cv.toDataURL('image/png').split(',')[1];
+}
+window.zeichne = zeichne;
+</script>
+</body>
+</html>

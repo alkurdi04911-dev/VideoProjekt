@@ -379,7 +379,7 @@ add(fx, K['starke1'] - .4, click(720, 700, 5000, .012, 6), .14, .55)
 add(fx, K['starke1'] - .38, thud(90, .2, 30), .05, .55)
 # Das Spiegelbild zerbricht innerlich: vier Blitze
 for i, k in enumerate(['luegen', 'verrat', 'gebrochene', 'boese']):
-    add(fx, K[k] - .05, glass_crack(800 + i, .55), .45, .5 + (.08 if i % 2 else -.08))
+    add(fx, K[k] - .05, glass_crack(800 + i, .55), .7, .5 + (.08 if i % 2 else -.08))
 add(flaeche, K['rez_a'] - .4, swell(2.4, 820, 200, 3000), .18)
 # Bittgebet: Tür öffnet sich, er kniet, das Gold füllt die Risse, der Spiegel wird blank
 add(fx, K['tuer'] - .12, click(901, 800, 5000, .015, 5), .16, .2)
@@ -392,6 +392,11 @@ add(fx, K['poliert'] + .1, shimmer(1.7, 906), .25, .6)
 # Schluss: die Medaillons leuchten im Spiegel auf
 for i, k in enumerate(['sei', 'bund2', 'versprechen2', 'edel']):
     add(flaeche, K[k] - .1, puff(.4, 950 + i, 700, 5000), .14, .3 + i * .13)
+
+# Abspann: das Logo „Riya Rast“ erscheint (weiches Aufatmen, ein heller Hauch, wenn das Licht aufgeht)
+L0 = K['ende'] + .8
+add(flaeche, L0 + .15, swell(2.4, 990, 120, 2200), .22)
+add(fx, L0 + 1.1, puff(.7, 991, 1500, 9000), .05, .5)
 
 # --------------------------------------------------------------------------- Ausgabe
 fade = (np.clip(t / .8, 0, 1) * np.clip((DUR - t) / 1.6, 0, 1)).astype(np.float32)

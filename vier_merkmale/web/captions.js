@@ -283,26 +283,9 @@ const SRC_RANGES = (() => {
 })();
 
 // Wasserzeichen oben links: „Riya Rast“ (Kurmancî: der richtige Weg)
-function drawWatermark(ctx) {
+function drawWatermark(ctx, a = 1) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = .82;
-  const x = 40, y = 70;
-  ctx.strokeStyle = 'rgba(246,239,221,.9)';
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x + 4, y + 12); ctx.bezierCurveTo(x + 22, y + 2, x + 4, y - 10, x + 18, y - 22);
-  ctx.moveTo(x + 22, y + 12); ctx.bezierCurveTo(x + 34, y + 2, x + 16, y - 10, x + 22, y - 22);
-  ctx.stroke();
-  glow(ctx, x + 20, y - 27, 16, '#FFB45A', .6);
-  circle(ctx, x + 20, y - 27, 4.2, '#FFE3A8');
-  ctx.font = `600 30px ${FONT_UI}`;
-  ctx.letterSpacing = '2px';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 8;
-  ctx.fillStyle = '#F6EFDD';
-  ctx.fillText('Riya Rast', x + 46, y + 8);
+  drawLogo(ctx, 40, 70, 1, .82 * a);
   ctx.restore();
 }

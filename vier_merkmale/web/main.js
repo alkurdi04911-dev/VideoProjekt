@@ -43,10 +43,33 @@ function render(t) {
     ctx.restore();
   }
   drawCaptions(ctx, t);
+  const card = drawEndCard(ctx, t);
   filmLook(ctx, Math.round(t * FPS));
-  drawWatermark(ctx);
-  const fade = Math.max(1 - invlerp(0, .8, t), invlerp(VM_DURATION - 1.6, VM_DURATION - .05, t));
+  drawWatermark(ctx, 1 - card);
+  const fade = 1 - invlerp(0, .8, t);
   if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// Abspann: das Logo „Riya Rast“ erscheint groß in der Mitte und bleibt bis zum letzten Bild.
+// Erst zeichnen sich die beiden Wege, dann leuchtet das Licht auf, dann kommt der Schriftzug.
+function drawEndCard(ctx, t) {
+  const t0 = K.ende + .8;
+  if (t < t0) return 0;
+  const dim = at(t, t0, 1.0, E.inOut);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = `rgba(5,6,13,${.92 * dim})`;
+  ctx.fillRect(0, 0, W, H);
+  glow(ctx, W / 2, 940, 560, '#FFB45A', .09 * dim);
+  const s = 3.4 * lerp(.95, 1, at(t, t0 + .25, 2.4, E.out));
+  drawLogo(ctx, W / 2 - logoBreite(ctx) * s / 2, 960 + 8 * s, s, at(t, t0 + .25, .5), {
+    weg: prog(t, t0 + .3, t0 + 1.25, E.inOut),
+    licht: at(t, t0 + 1.1, .7),
+    text: at(t, t0 + 1.3, .9),
+    schattenS: s,
+  });
+  ctx.restore();
+  return dim;
 }
 
 async function loadFonts() {
